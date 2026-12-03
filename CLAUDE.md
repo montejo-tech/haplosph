@@ -3,6 +3,10 @@
 Home massage & beauty booking for the Philippines: customer site, technician portal and admin panel.
 Owned and operated by Montejo Technology Inc.
 
+## GitHub
+- Repo (private): https://github.com/montejo-tech/message-app
+- Push to GitHub after each commit.
+
 ## Stack
 - **PHP 8.2 + MySQL/MariaDB, in `php/`.** No framework or Composer packages. Don't add dependencies without asking.
 - One codebase, three areas: customer (`/`), technician portal (`/tech`), admin (`/admin`).
