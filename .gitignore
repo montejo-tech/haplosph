@@ -1,0 +1,45 @@
+# --- Secrets and private data (never commit) ---
+# Local DB config with the database password
+php/config/local.php
+# Uploaded technician photos and ID documents
+php/storage/
+# Database dumps and backed-up uploads (customer data)
+backups/
+*.sql.gz
+*.dump
+# Local test login notes
+php/database/LOCAL-TEST-LOGIN.md
+*LOGIN*.md
+*login*.txt
+*password*.txt
+# Environment files and keys
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# --- Claude Code personal settings ---
+.claude/settings.local.json
+
+# --- Dependencies / build output ---
+vendor/
+node_modules/
+dist/
+build/
+
+# --- Logs and temp files ---
+*.log
+*.tmp
+*.cache
+
+# --- OS and editor junk ---
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+.vscode/
+.idea/
