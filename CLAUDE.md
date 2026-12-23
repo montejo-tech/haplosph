@@ -1,4 +1,4 @@
-# HagodPH booking (web)
+# HaplosPH booking (web)
 
 Home massage & beauty booking for the Philippines: customer site, technician portal and admin panel.
 Owned and operated by Montejo Technology Inc.
@@ -14,7 +14,7 @@ Owned and operated by Montejo Technology Inc.
 ## Run locally (XAMPP)
 1. Start MySQL in XAMPP.
 2. First time only: `php php/bin/install.php` (creates database `hagodph_booking`, tables and starter services/areas)
-3. `php -S 127.0.0.1:8090 -t php/public php/router.php` (preview config `hagodph-php`), or double-click `Start-PHP.cmd`
+3. `php -S 127.0.0.1:8090 -t php/public php/router.php` (preview config `haplosph-php`), or double-click `Start-PHP.cmd`
 4. Open http://127.0.0.1:8090. First time: `/setup` creates the first admin.
 
 ## Code map (`php/`)

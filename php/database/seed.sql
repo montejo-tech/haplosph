@@ -2,14 +2,14 @@
 -- No user accounts are created here: the first admin is made at /setup.
 
 INSERT IGNORE INTO settings (name, value) VALUES
-  ('commission_rate', '20'),          -- % of the service price kept by HagodPH
+  ('commission_rate', '20'),          -- % of the service price kept by HaplosPH
   ('travel_base_fee', '50'),          -- ₱ added to every home-service booking
   ('travel_fee_per_km', '15'),        -- ₱ per km after the first 2 km
   ('min_booking_lead_minutes', '30'), -- earliest a booking can start, from now
   ('accept_timeout_minutes', '15'),   -- pending bookings auto-expire after this
   ('auto_resting_after_missed', '3'), -- technician set to Resting after this many missed requests in a row
   ('first_booking_discount', '100'),  -- ₱ off a customer's first completed booking
-  ('support_email', 'support@hagodph.com');
+  ('support_email', 'support@haplosph.com');
 
 INSERT IGNORE INTO service_categories (id, name, group_name, sort_order) VALUES
   (1, 'Spa & Massage', 'wellness', 1),

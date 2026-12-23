@@ -97,7 +97,7 @@ function page_tech_apply(): void
           <div class="chips-row"><?php foreach ([1 => 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $i => $d): ?><label class="chip-radio"><input type="checkbox" name="work_days[]" value="<?= $i ?>" <?= in_array($i, $days, true) ? 'checked' : '' ?>><span><?= $d ?></span></label><?php endforeach; ?></div>
         </fieldset>
         <fieldset><legend>Payout (GCash)</legend>
-          <p class="small muted">The GCash account name must match your HagodPH account name.</p>
+          <p class="small muted">The GCash account name must match your HaplosPH account name.</p>
           <label>GCash account name<input name="gcash_name" value="<?= h($v['gcash_name']) ?>" required></label>
           <label>GCash number<div class="prefix"><span>+63</span><input name="gcash_number" value="<?= h(substr((string)$v['gcash_number'], 3)) ?>" required inputmode="tel"></div></label>
         </fieldset>
@@ -167,7 +167,7 @@ function page_tech_photos(): void
       </section>
       <section class="card">
         <h2>Verification documents</h2>
-        <p class="small muted">Private. Only HagodPH staff can see these.</p>
+        <p class="small muted">Private. Only HaplosPH staff can see these.</p>
         <div class="file-grid">
           <?php foreach (['id_front' => 'Government ID', 'selfie' => 'Selfie holding your ID', 'clearance' => 'NBI / police clearance'] as $k => $label): ?>
             <div><p class="small"><b><?= $label ?></b></p><?php if ($files[$k]) file_tile($files[$k][0]); else upload_tile($k, false); ?></div>
@@ -241,7 +241,7 @@ function page_tech_pricing(): void
     render('Services & prices', function () use ($t, $services, $mine, $errors) { ?>
       <?php if ($t['status'] === 'draft'): ?><ol class="steps"><li class="done">Profile</li><li class="done">Photos &amp; documents</li><li class="on">Services &amp; prices</li><li>Review</li></ol><?php endif; ?>
       <h1>Pricing &amp; services</h1>
-      <p class="muted">Tick each service you offer and set a price for the lengths you offer. HagodPH keeps <?= h(setting('commission_rate')) ?>% of the service price. The travel fee goes fully to you.</p>
+      <p class="muted">Tick each service you offer and set a price for the lengths you offer. HaplosPH keeps <?= h(setting('commission_rate')) ?>% of the service price. The travel fee goes fully to you.</p>
       <?php foreach ($errors as $e): ?><div class="flash err"><?= h($e) ?></div><?php endforeach; ?>
       <form method="post" class="form">
         <?= csrf_field() ?>
@@ -295,7 +295,7 @@ function page_tech_profile(): void
         <section class="card">
           <h2>Ready to submit?</h2>
           <?php if ($missing): ?><p>Still needed:</p><ul class="checklist"><?php foreach ($missing as $m): ?><li><?= h($m) ?></li><?php endforeach; ?></ul>
-          <?php else: ?><p>Everything's in. Send your profile to the HagodPH team for review.</p><?php endif; ?>
+          <?php else: ?><p>Everything's in. Send your profile to the HaplosPH team for review.</p><?php endif; ?>
           <form method="post"><?= csrf_field() ?><input type="hidden" name="act" value="submit"><button class="btn full" <?= $missing ? 'disabled' : '' ?>>Submit for review</button></form>
         </section>
       <?php endif; ?>
@@ -445,7 +445,7 @@ function page_tech_job(string $code): void
           <?php if ($b['notes']): ?><dt>Notes</dt><dd><?= h($b['notes']) ?></dd><?php endif; ?>
           <dt>Collect in cash</dt><dd><b><?= peso($b['total']) ?></b><?= $b['tip'] > 0 ? ' + ' . peso($b['tip']) . ' tip' : '' ?></dd>
           <dt>You earn</dt><dd><?= peso($b['technician_earning'] + $b['tip']) ?> <span class="muted small">(service <?= peso($b['service_price']) ?> − <?= h((float)$b['commission_rate']) ?>% commission <?= peso($b['commission']) ?> + travel <?= peso($b['travel_fee']) ?><?= $b['tip'] > 0 ? ' + tip' : '' ?>)</span></dd>
-          <?php if ($b['discount'] > 0): ?><dt>Discount</dt><dd><?= peso($b['discount']) ?> <span class="muted small">paid by HagodPH, deducted from what you owe us</span></dd><?php endif; ?>
+          <?php if ($b['discount'] > 0): ?><dt>Discount</dt><dd><?= peso($b['discount']) ?> <span class="muted small">paid by HaplosPH, deducted from what you owe us</span></dd><?php endif; ?>
         </dl>
         <form method="post" class="actions"><?= csrf_field() ?>
           <?php if ($b['status'] === 'accepted'): ?><button class="btn big" name="act" value="on_the_way">I'm on the way</button>
@@ -460,7 +460,7 @@ function page_tech_job(string $code): void
         <?php if ($custReview): ?><section class="card"><h3>Customer's rating</h3><?= stars((float)$custReview['rating']) ?><?php if ($custReview['comment']): ?><p><?= h($custReview['comment']) ?></p><?php endif; ?></section><?php endif; ?>
         <?php if (!$review): ?>
           <form method="post" class="card form"><?= csrf_field() ?><input type="hidden" name="act" value="review">
-            <h2>Rate the customer</h2><p class="small muted">Only HagodPH and other technicians see this. It helps keep everyone safe.</p>
+            <h2>Rate the customer</h2><p class="small muted">Only HaplosPH and other technicians see this. It helps keep everyone safe.</p>
             <div class="rate"><?php for ($i = 5; $i >= 1; $i--): ?><input type="radio" id="r<?= $i ?>" name="rating" value="<?= $i ?>" required><label for="r<?= $i ?>">★</label><?php endfor; ?></div>
             <label>Comment <span class="muted">(optional)</span><textarea name="comment" maxlength="500"></textarea></label>
             <button class="btn">Submit</button>
@@ -482,7 +482,7 @@ function page_tech_earnings(): void
     $list = rows("SELECT b.*, s.name service FROM bookings b JOIN services s ON s.id = b.service_id WHERE b.technician_id = ? AND b.status = 'completed' AND DATE(b.completed_at) BETWEEN ? AND ? ORDER BY b.completed_at DESC", [$t['id'], $from, $to]);
     if (input('export') === 'csv') {
         header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="hagodph-earnings-' . $from . '-to-' . $to . '.csv"');
+        header('Content-Disposition: attachment; filename="haplosph-earnings-' . $from . '-to-' . $to . '.csv"');
         $out = fopen('php://output', 'w');
         fputcsv($out, ['Completed', 'Booking', 'Service', 'Minutes', 'Service price', 'Commission', 'Travel fee', 'Tip', 'Your earning', 'Customer paid', 'Payment']);
         foreach ($list as $b) fputcsv($out, [$b['completed_at'], $b['code'], $b['service'], $b['duration_min'], $b['service_price'], $b['commission'], $b['travel_fee'], $b['tip'], $b['technician_earning'] + $b['tip'], $b['total'] + $b['tip'], $b['payment_method']]);
@@ -503,10 +503,10 @@ function page_tech_earnings(): void
       <div class="stats">
         <div class="stat"><span>You earned</span><b><?= peso($sum['earned']) ?></b><small><?= plural($sum['jobs'], 'job') ?></small></div>
         <div class="stat"><span>Tips</span><b><?= peso($sum['tips']) ?></b></div>
-        <div class="stat"><span>HagodPH commission</span><b><?= peso($sum['commission']) ?></b><small><?= h(setting('commission_rate')) ?>% of service price</small></div>
-        <div class="stat <?= $balance < 0 ? 'bad' : 'good' ?>"><span><?= $balance < 0 ? 'You owe HagodPH' : 'HagodPH owes you' ?></span><b><?= peso(abs($balance)) ?></b><small>unsettled, all time</small></div>
+        <div class="stat"><span>HaplosPH commission</span><b><?= peso($sum['commission']) ?></b><small><?= h(setting('commission_rate')) ?>% of service price</small></div>
+        <div class="stat <?= $balance < 0 ? 'bad' : 'good' ?>"><span><?= $balance < 0 ? 'You owe HaplosPH' : 'HaplosPH owes you' ?></span><b><?= peso(abs($balance)) ?></b><small>unsettled, all time</small></div>
       </div>
-      <p class="small muted">Customers pay you in cash, so the commission (minus any discount HagodPH funded) is settled with HagodPH each week via GCash.</p>
+      <p class="small muted">Customers pay you in cash, so the commission (minus any discount HaplosPH funded) is settled with HaplosPH each week via GCash.</p>
       <div class="table-wrap"><table class="table">
         <thead><tr><th>Date</th><th>Service</th><th class="num">Price</th><th class="num">Commission</th><th class="num">Travel</th><th class="num">Tip</th><th class="num">You earn</th></tr></thead>
         <tbody><?php foreach ($list as $b): ?><tr><td><a href="/tech/job/<?= h($b['code']) ?>"><?= h(fmt_dt($b['completed_at'], 'M j')) ?></a></td><td><?= h($b['service']) ?> <span class="muted"><?= (int)$b['duration_min'] ?>m</span></td><td class="num"><?= peso($b['service_price']) ?></td><td class="num">−<?= peso($b['commission']) ?></td><td class="num"><?= peso($b['travel_fee']) ?></td><td class="num"><?= peso($b['tip']) ?></td><td class="num"><b><?= peso($b['technician_earning'] + $b['tip']) ?></b></td></tr><?php endforeach; ?>
@@ -523,12 +523,12 @@ function page_tech_manual(): void
         <h1>Work manual &amp; rules</h1>
         <ol>
           <li><b>Reply fast.</b> Requests expire after <?= (int)setting('accept_timeout_minutes', '15') ?> minutes. After <?= (int)setting('auto_resting_after_missed', '3') ?> missed requests in a row you are set to Resting.</li>
-          <li><b>Keep it in the app.</b> Don't share your number or social accounts, and don't take bookings outside HagodPH.</li>
+          <li><b>Keep it in the app.</b> Don't share your number or social accounts, and don't take bookings outside HaplosPH.</li>
           <li><b>Tap each step.</b> On the way → Arrived → Start session → Complete. The customer sees each update and it protects you in disputes.</li>
           <li><b>Be on time</b> and bring your own clean towels, oils and tools.</li>
           <li><b>Professional services only.</b> End the session and press SOS if a customer asks for anything inappropriate or you feel unsafe.</li>
           <li><b>Collect payment</b> in cash after the session. The amount is shown on the job page.</li>
-          <li><b>Settle weekly.</b> HagodPH's commission is settled every Monday by GCash.</li>
+          <li><b>Settle weekly.</b> HaplosPH's commission is settled every Monday by GCash.</li>
           <li><b>Photos</b> must be clear, front-facing, neat and modest, with no logos or contact details.</li>
         </ol>
       </article>

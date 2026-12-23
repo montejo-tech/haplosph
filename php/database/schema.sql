@@ -1,4 +1,4 @@
--- HagodPH home massage & beauty booking: full schema (MySQL 8 / MariaDB 10.4+)
+-- HaplosPH home massage & beauty booking: full schema (MySQL 8 / MariaDB 10.4+)
 -- Load with:  php php/bin/install.php   (creates the database, tables and starter data)
 
 SET NAMES utf8mb4;

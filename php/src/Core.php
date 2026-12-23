@@ -177,7 +177,7 @@ function start_session(): void
         'samesite' => 'Lax',
         'secure' => !empty($_SERVER['HTTPS']),
     ]);
-    session_name('hagodph');
+    session_name('haplosph');
     session_start();
 }
 
@@ -235,7 +235,7 @@ function require_login(): array
 function require_admin(): array
 {
     $u = require_login();
-    if ($u['role'] !== 'admin') abort(403, 'This page is for HagodPH staff only.');
+    if ($u['role'] !== 'admin') abort(403, 'This page is for HaplosPH staff only.');
     return $u;
 }
 

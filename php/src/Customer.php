@@ -22,7 +22,7 @@ function page_home(): void
         </a>
       </div>
       <section class="how card">
-        <h2>How HagodPH works</h2>
+        <h2>How HaplosPH works</h2>
         <ol>
           <li><b>Choose a technician</b> near you by service, rating and earliest time.</li>
           <li><b>Book a time</b>. The technician confirms within <?= (int)setting('accept_timeout_minutes', '15') ?> minutes.</li>
@@ -513,7 +513,7 @@ function page_report(): void
                 notify((int)$a['id'], $sos ? 'SOS ALERT' : 'New problem report', mb_substr($body, 0, 100) . ($b ? ' · booking ' . $b['code'] : ''), '/admin/reports');
             }
             if ($b) booking_event((int)$b['id'], (int)$u['id'], 'note', ($sos ? 'SOS: ' : 'Report: ') . mb_substr($body, 0, 200));
-            flash($sos ? 'HagodPH support has been alerted. If you are in danger, call 911 now.' : 'Thanks. Our team will look into it and get back to you.');
+            flash($sos ? 'HaplosPH support has been alerted. If you are in danger, call 911 now.' : 'Thanks. Our team will look into it and get back to you.');
             redirect($b ? (my_technician() && str_contains($_SERVER['HTTP_REFERER'] ?? '', '/tech') ? '/tech/job/' . $b['code'] : '/booking/' . $b['code']) : '/activity');
         }
     }
@@ -521,7 +521,7 @@ function page_report(): void
       <form method="post" class="card form narrow">
         <?= csrf_field() ?>
         <h1><?= $sos ? 'Get help now' : 'Report a problem' ?></h1>
-        <?php if ($sos): ?><div class="flash err"><b>If you are in danger, call 911 first.</b> This alerts HagodPH staff with your booking details.</div><?php endif; ?>
+        <?php if ($sos): ?><div class="flash err"><b>If you are in danger, call 911 first.</b> This alerts HaplosPH staff with your booking details.</div><?php endif; ?>
         <?php if ($b): ?><p class="muted">About booking <code><?= h($b['code']) ?></code></p><?php endif; ?>
         <label>Describe the problem you are experiencing<?= $sos ? '' : ' (required)' ?><textarea name="body" rows="5" <?= $sos ? '' : 'required minlength="5"' ?> maxlength="2000"></textarea></label>
         <button class="btn <?= $sos ? 'danger' : '' ?> full"><?= $sos ? 'Send SOS alert' : 'Submit report' ?></button>

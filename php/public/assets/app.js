@@ -1,4 +1,4 @@
-// HagodPH: small progressive enhancements. Every page works without this file.
+// HaplosPH: small progressive enhancements. Every page works without this file.
 (function () {
   'use strict';
   var csrf = (document.querySelector('meta[name=csrf]') || {}).content || '';
@@ -119,7 +119,7 @@
       }
       if (known !== null && d.requests > known) { beep(); setTimeout(function () { location.reload(); }, 900); }
       if (known !== null) known = d.requests;
-      if (d.requests && !reqBox && document.body.classList.contains('area-tech') && !sessionStorage.hagodBeeped) { sessionStorage.hagodBeeped = 1; beep(); }
+      if (d.requests && !reqBox && document.body.classList.contains('area-tech') && !sessionStorage.haplosBeeped) { sessionStorage.haplosBeeped = 1; beep(); }
     }).catch(function () {});
   }
   setInterval(ping, 15000);

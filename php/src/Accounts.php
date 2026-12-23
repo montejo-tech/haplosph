@@ -82,7 +82,7 @@ function page_register(): void
                 $v['full_name'], $v['email'], $phone, password_hash($pass, PASSWORD_DEFAULT), $v['gender'], $v['birth_date'] ?: null, $code, $referrer,
             ]);
             login_user(row('SELECT * FROM users WHERE id = ?', [db()->lastInsertId()]));
-            flash('Welcome to HagodPH!');
+            flash('Welcome to HaplosPH!');
             redirect($asTech ? '/tech/apply' : '/');
         }
     }
@@ -105,7 +105,7 @@ function page_register(): void
           <label>Password<input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
           <label>Confirm password<input type="password" name="password2" minlength="8" required autocomplete="new-password"></label>
           <label>Referral code <span class="muted">(optional)</span><input name="ref" value="<?= h($v['ref']) ?>" maxlength="12" data-nospace></label>
-          <label class="check"><input type="checkbox" name="agree" value="1" required> I agree to the <a href="/terms" target="_blank">terms and policies</a>, including that HagodPH may share my number with my technician if I can't be reached in the app.</label>
+          <label class="check"><input type="checkbox" name="agree" value="1" required> I agree to the <a href="/terms" target="_blank">terms and policies</a>, including that HaplosPH may share my number with my technician if I can't be reached in the app.</label>
           <button class="btn full">Create account</button>
         </form>
         <p class="center">Already have an account? <a href="/login">Log in</a></p>
@@ -287,11 +287,11 @@ function page_terms(): void
         <h2>Cancellations and refunds</h2>
         <p>You can cancel for free before the technician starts travelling. After that, please contact support. Online payments for bookings that do not happen are refunded in full.</p>
         <h2>Safety and conduct</h2>
-        <p>HagodPH offers professional wellness and beauty services only. Any request for services outside the booked service, harassment or unsafe behaviour leads to an immediate ban. Technicians may end a session if they feel unsafe.</p>
+        <p>HaplosPH offers professional wellness and beauty services only. Any request for services outside the booked service, harassment or unsafe behaviour leads to an immediate ban. Technicians may end a session if they feel unsafe.</p>
         <h2>Privacy</h2>
         <p>We hide phone numbers and full addresses until a booking is confirmed. By booking you allow us to share your number with your technician if you cannot be reached in the app.</p>
         <h2>Payments</h2>
-        <p>Prices shown include the technician's service price and a travel fee. HagodPH keeps a commission from the service price.</p>
+        <p>Prices shown include the technician's service price and a travel fee. HaplosPH keeps a commission from the service price.</p>
       </article>
     <?php });
 }
@@ -300,8 +300,8 @@ function page_about(): void
 {
     render('About us', function () { ?>
       <article class="card prose">
-        <h1>About HagodPH</h1>
-        <p>HagodPH brings trusted massage and beauty technicians to your home. Every technician's identity, clearance and photos are checked by our team before they can take bookings.</p>
+        <h1>About HaplosPH</h1>
+        <p>HaplosPH brings trusted massage and beauty technicians to your home. Every technician's identity, clearance and photos are checked by our team before they can take bookings.</p>
         <p><b>This system is owned and operated by Montejo Technology Inc.</b></p>
         <p>Contact: <a href="mailto:<?= h(setting('support_email')) ?>"><?= h(setting('support_email')) ?></a></p>
       </article>

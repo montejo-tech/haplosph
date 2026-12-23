@@ -54,7 +54,7 @@ function page_admin_dashboard(): void
       <div class="stats">
         <div class="stat"><span>Bookings</span><b><?= (int)$k['total'] ?></b><small><?= (int)$k['completed'] ?> completed · <?= (int)$k['active'] ?> active</small></div>
         <div class="stat"><span>Gross booking value</span><b><?= peso($k['gross']) ?></b><small>completed, incl. tips</small></div>
-        <div class="stat good"><span>HagodPH net</span><b><?= peso($k['net']) ?></b><small>commission − discounts</small></div>
+        <div class="stat good"><span>HaplosPH net</span><b><?= peso($k['net']) ?></b><small>commission − discounts</small></div>
         <div class="stat <?= $k['total'] && $k['lost'] / $k['total'] > .3 ? 'bad' : '' ?>"><span>Lost bookings</span><b><?= (int)$k['lost'] ?></b><small><?= $k['total'] ? round($k['lost'] / $k['total'] * 100) : 0 ?>% cancelled / declined / expired</small></div>
         <div class="stat"><span>People</span><b><?= (int)$counts['customers'] ?></b><small>customers · <?= (int)$counts['techs'] ?> technicians (<?= (int)$counts['ready'] ?> ready)</small></div>
       </div>
@@ -417,7 +417,7 @@ function page_admin_booking(string $code): void
         $act = input('act');
         $note = mb_substr(input('note'), 0, 500);
         if ($act === 'cancel') {
-            $err = transition($b, 'cancelled', 'admin', (int)$admin['id'], $note ?: 'Cancelled by HagodPH support');
+            $err = transition($b, 'cancelled', 'admin', (int)$admin['id'], $note ?: 'Cancelled by HaplosPH support');
             if (!$err) admin_log('booking.cancel', "booking:$code", $note);
             flash($err ?? 'Booking cancelled. Both sides were notified.', $err ? 'err' : 'ok');
         } elseif ($act === 'complete') {
@@ -457,12 +457,12 @@ function page_admin_booking(string $code): void
           <table class="summary">
             <tr><td>Service price</td><td class="num"><?= peso($b['service_price']) ?></td></tr>
             <tr><td>Travel fee</td><td class="num"><?= peso($b['travel_fee']) ?></td></tr>
-            <tr><td>Discount (HagodPH-funded)</td><td class="num">−<?= peso($b['discount']) ?></td></tr>
+            <tr><td>Discount (HaplosPH-funded)</td><td class="num">−<?= peso($b['discount']) ?></td></tr>
             <tr class="total"><td>Customer pays</td><td class="num"><?= peso($b['total']) ?></td></tr>
             <tr><td>Tip</td><td class="num"><?= peso($b['tip']) ?></td></tr>
             <tr><td>Commission (<?= h((float)$b['commission_rate']) ?>%)</td><td class="num"><?= peso($b['commission']) ?></td></tr>
             <tr><td>Technician earns</td><td class="num"><?= peso($b['technician_earning'] + $b['tip']) ?></td></tr>
-            <tr><td>HagodPH net</td><td class="num"><?= peso($b['commission'] - $b['discount']) ?></td></tr>
+            <tr><td>HaplosPH net</td><td class="num"><?= peso($b['commission'] - $b['discount']) ?></td></tr>
           </table>
           <p><?= h(ucfirst($b['payment_method'])) ?> · <?= status_badge($b['payment_status']) ?> <?= $b['payout_id'] ? '· settled #' . (int)$b['payout_id'] : '' ?></p>
           <form method="post" class="form"><?= csrf_field() ?>
@@ -521,7 +521,7 @@ function page_admin_reports(): void
     <?php }, 'admin');
 }
 
-/** Weekly cash settlements: what each technician owes HagodPH (or is owed) for completed, unsettled bookings. */
+/** Weekly cash settlements: what each technician owes HaplosPH (or is owed) for completed, unsettled bookings. */
 function page_admin_settlements(): void
 {
     $admin = require_admin();
@@ -548,7 +548,7 @@ function page_admin_settlements(): void
             if ($p && $ref !== '') {
                 q("UPDATE payouts SET status = 'paid', reference = ?, paid_at = NOW() WHERE id = ?", [$ref, $p['id']]);
                 $tu = (int)val('SELECT user_id FROM technicians WHERE id = ?', [$p['technician_id']]);
-                notify($tu, 'Weekly settlement done', ((float)$p['amount'] >= 0 ? 'HagodPH sent you ' : 'Your payment to HagodPH was received: ') . peso(abs((float)$p['amount'])) . ' · ref ' . $ref, '/tech/earnings');
+                notify($tu, 'Weekly settlement done', ((float)$p['amount'] >= 0 ? 'HaplosPH sent you ' : 'Your payment to HaplosPH was received: ') . peso(abs((float)$p['amount'])) . ' · ref ' . $ref, '/tech/earnings');
                 admin_log('settlement.paid', "payout:{$p['id']}", $ref);
                 flash('Settlement marked as settled.');
             } else {
@@ -568,7 +568,7 @@ function page_admin_settlements(): void
     $recent = rows('SELECT p.*, t.display_name FROM payouts p JOIN technicians t ON t.id = p.technician_id ORDER BY p.status = \'paid\', p.id DESC LIMIT 100');
     render('Settlements', function () use ($open, $recent, $until) { ?>
       <h1>Settlements</h1>
-      <p class="muted">Customers pay technicians in cash, so each technician sends HagodPH its commission minus any HagodPH-funded discount. A positive amount means HagodPH pays the technician.</p>
+      <p class="muted">Customers pay technicians in cash, so each technician sends HaplosPH its commission minus any HaplosPH-funded discount. A positive amount means HaplosPH pays the technician.</p>
       <form class="filters" method="get"><label>Completed up to<input type="date" name="until" value="<?= h($until) ?>"></label><button class="btn sm">Show</button></form>
       <section class="card"><h2>Not yet settled</h2>
         <div class="table-wrap"><table class="table">

@@ -8,7 +8,7 @@ return [
         'user' => 'root',
         'pass' => '',
     ],
-    'app_name' => 'HagodPH',
+    'app_name' => 'HaplosPH',
     'base_url' => 'http://127.0.0.1:8090',
     'timezone' => 'Asia/Manila',
     'debug' => true, // set false on the live server

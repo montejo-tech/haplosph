@@ -224,11 +224,11 @@ function address_visible_to_tech(array $b): bool
     return in_array($b['status'], ['accepted', 'on_the_way', 'arrived', 'in_session'], true);
 }
 
-/** Settlement for one completed booking from the technician's side: positive = HagodPH pays the technician. */
+/** Settlement for one completed booking from the technician's side: positive = HaplosPH pays the technician. */
 function settlement_amount(array $b): float
 {
     if ($b['payment_method'] === 'cash') {
-        // Technician collected the total + tip in cash; they owe HagodPH the commission minus the discount HagodPH funded.
+        // Technician collected the total + tip in cash; they owe HaplosPH the commission minus the discount HaplosPH funded.
         return -((float)$b['commission'] - (float)$b['discount']);
     }
     return (float)$b['technician_earning'] + (float)$b['tip'];
@@ -239,7 +239,7 @@ function chat_box(array $b, int $meId, bool $open): void
 { ?>
     <section class="card chat" data-chat="<?= h($b['code']) ?>" data-me="<?= $meId ?>">
       <h3>Messages</h3>
-      <p class="muted small">Keep all contact inside HagodPH. Phone numbers and social links are hidden for everyone's safety.</p>
+      <p class="muted small">Keep all contact inside HaplosPH. Phone numbers and social links are hidden for everyone's safety.</p>
       <div class="chat-log" aria-live="polite"><p class="muted small">Loading…</p></div>
       <?php if ($open): ?>
       <form class="chat-form" method="post" action="/booking/<?= h($b['code']) ?>/messages">
