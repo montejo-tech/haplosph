@@ -17,7 +17,7 @@ foreach (['schema.sql', 'seed.sql'] as $file) {
     $sql = file_get_contents(__DIR__ . '/../database/' . $file);
     // Strip comments, then run statement by statement.
     $sql = preg_replace('/--[^\n]*\n/', "\n", $sql);
-    foreach (array_filter(array_map('trim', explode(";\n", $sql))) as $stmt) {
+    foreach (array_filter(array_map('trim', preg_split('/;\r?\n/', $sql))) as $stmt) {
         $pdo->exec($stmt);
     }
     echo "Loaded $file\n";

@@ -12,4 +12,5 @@ return [
     'base_url' => 'http://127.0.0.1:8090',
     'timezone' => 'Asia/Manila',
     'debug' => true, // set false on the live server
+    'setup_key' => '', // live server only: long random text; create the first admin at /setup?key=...
 ];

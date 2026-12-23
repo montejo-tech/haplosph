@@ -1,6 +1,13 @@
 <?php
 declare(strict_types=1);
 
+/** Password guessing limit per 10 minutes: 8 tries for one account and 30 in total from the same address. */
+function too_many_logins(string $email, string $ip): bool
+{
+    $r = row('SELECT COUNT(*) AS total, COALESCE(SUM(email = ?), 0) AS same FROM login_attempts WHERE ip = ? AND created_at > NOW() - INTERVAL 10 MINUTE', [$email, $ip]);
+    return $r['same'] >= 8 || $r['total'] >= 30;
+}
+
 function page_login(): void
 {
     if ($me = current_user()) redirect(home_for($me));
@@ -9,8 +16,9 @@ function page_login(): void
     if (is_post()) {
         check_csrf();
         $email = clean_email(input('email'));
-        $_SESSION['login_fails'] = $_SESSION['login_fails'] ?? 0;
-        if ($_SESSION['login_fails'] >= 8 && time() - ($_SESSION['login_fail_at'] ?? 0) < 600) {
+        $emailKey = mb_substr($email, 0, 190);
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+        if (too_many_logins($emailKey, $ip)) {
             $error = 'Too many attempts. Please wait 10 minutes and try again.';
         } else {
             $u = row('SELECT * FROM users WHERE email = ?', [$email]);
@@ -18,13 +26,13 @@ function page_login(): void
                 if ($u['status'] === 'suspended') {
                     $error = 'This account is suspended. Please contact support.';
                 } else {
-                    $_SESSION['login_fails'] = 0;
+                    q('DELETE FROM login_attempts WHERE email = ? AND ip = ?', [$emailKey, $ip]);
                     login_user($u);
                     redirect(after_login_path($u));
                 }
             } else {
-                $_SESSION['login_fails']++;
-                $_SESSION['login_fail_at'] = time();
+                q('INSERT INTO login_attempts (email, ip) VALUES (?,?)', [$emailKey, $ip]);
+                q('DELETE FROM login_attempts WHERE created_at < NOW() - INTERVAL 1 DAY');
                 $error = 'That email and password don\'t match an account.';
             }
         }
@@ -125,6 +133,9 @@ function page_logout(): never
 function page_setup(): void
 {
     if (val("SELECT COUNT(*) FROM users WHERE role = 'admin'") > 0) abort(404);
+    // On a live server only someone holding the setup key from config/local.php can create the first admin.
+    $key = $_GET['key'] ?? '';
+    if (!config('debug') && (!config('setup_key') || !is_string($key) || !hash_equals((string)config('setup_key'), $key))) abort(404);
     $errors = [];
     if (is_post()) {
         check_csrf();
