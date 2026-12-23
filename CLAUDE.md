@@ -39,5 +39,13 @@ Owned and operated by Montejo Technology Inc.
 - Launch is cash-to-technician. Weekly settlements in Admin → Settlements collect the commission.
 - GCash/Maya/card via PayMongo is shown as "coming soon"; `bookings.payment_method` already supports it.
 
+## Live server (haplosph.com)
+- DigitalOcean `134.209.100.136`, shared with Chloes POS and three other sites. Touch only HaplosPH files there.
+- Login: `ssh -i ~/.ssh/chloes_digitalocean root@134.209.100.136`. Deploy only when asked.
+- App `/var/www/haplosph/php` · Caddy `/etc/caddy/sites/haplosph.caddy` · PHP pool `haplosph` · database and DB user `haplosph` · errors `/var/log/haplosph-php.log`
+- Update from Git Bash (committed code only; keeps live config and uploads): `git -c core.autocrlf=false archive HEAD php | ssh -i ~/.ssh/chloes_digitalocean root@134.209.100.136 'umask 022; tar -x --no-same-owner -C /var/www/haplosph'`, then run any new `migrate-*.sql` with `mysql haplosph`.
+- Check from the server: `curl http://127.0.0.1:8085/`. Daily backups (14 days, same server): `/var/backups/haplosph`.
+- The first admin is created at `/setup?key=<setup_key from live local.php>`.
+
 ## Never touch or commit
 - `php/config/local.php` (DB password), `php/storage/`, `backups/`
