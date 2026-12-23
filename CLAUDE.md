@@ -4,7 +4,7 @@ Home massage & beauty booking for the Philippines: customer site, technician por
 Owned and operated by Montejo Technology Inc.
 
 ## GitHub
-- Repo (private): https://github.com/montejo-tech/message-app
+- Repo (private): https://github.com/montejo-tech/haplosph
 - Push to GitHub after each commit.
 
 ## Stack
