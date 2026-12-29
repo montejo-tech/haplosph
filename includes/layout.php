@@ -12,7 +12,8 @@ function menu_on($address, $exact = false)
 
 // Each page calls show_header('Title'), writes its own HTML, then calls show_footer().
 // $area picks the menu: 'customer', 'tech' (technician), 'admin', or 'bare' (no menu). Use the same one in both.
-function show_header($title, $area = 'customer')
+// $body_class adds an extra class to <body>, for pages that need their own styles (the home page uses 'is-home').
+function show_header($title, $area = 'customer', $body_class = '')
 {
     $u = current_user();
     $flash = flash();
@@ -26,14 +27,14 @@ function show_header($title, $area = 'customer')
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="csrf" content="<?= e(csrf_token()) ?>">
 <title><?= e($title) ?> · <?= e($app) ?></title>
-<link rel="icon" href="/assets/logo.svg">
-<link rel="stylesheet" href="/assets/app.css?v=2">
+<link rel="icon" type="image/png" href="/assets/logo-leaf.png">
+<link rel="stylesheet" href="/assets/app.css?v=6">
 </head>
-<body class="area-<?= e($area) ?>">
+<body class="area-<?= e($area) ?><?= $body_class ? ' ' . e($body_class) : '' ?>">
 <?php if ($area === 'admin'): ?>
 <div class="admin-shell">
   <aside class="admin-side">
-    <a class="brand" href="/admin"><img src="/assets/logo.svg" alt=""><span><?= e($app) ?> <small>Admin</small></span></a>
+    <a class="brand" href="/admin"><img src="/assets/logo-leaf.png" alt=""><span><?= e($app) ?> <small>Admin</small></span></a>
     <nav>
       <a href="/admin"<?= menu_on('/admin', true) ?>>Dashboard</a>
       <a href="/admin/technicians"<?= menu_on('/admin/technician') ?>>Technicians</a>
@@ -51,7 +52,7 @@ function show_header($title, $area = 'customer')
   <main class="admin-main">
 <?php else: ?>
 <header class="topbar">
-  <a class="brand" href="<?= $area === 'tech' ? '/tech' : '/' ?>"><img src="/assets/logo.svg" alt=""><span><?= e($app) ?><?= $area === 'tech' ? ' <small>Technician</small>' : '' ?></span></a>
+  <a class="brand" href="<?= $area === 'tech' ? '/tech' : '/' ?>"><img src="/assets/logo-leaf.png" alt=""><span><?= e($app) ?><?= $area === 'tech' ? ' <small>Technician</small>' : '' ?></span></a>
   <?php if ($area === 'customer'): ?>
   <nav class="topnav">
     <a href="/"<?= menu_on('/', true) ?>>Explore</a>
@@ -75,6 +76,7 @@ function show_header($title, $area = 'customer')
       </a>
       <?php if ($u['role'] === 'admin'): ?><a class="chip" href="/admin">Admin</a><?php endif; ?>
     <?php else: ?>
+      <?php if ($area === 'customer'): ?><a class="host-link" href="/register?as=technician">Become a technician</a><?php endif; ?>
       <a class="chip" href="/login">Log in</a>
     <?php endif; ?>
   </div>
@@ -110,7 +112,7 @@ function show_footer($area = 'customer')
 <?php endif; ?>
 <footer class="foot">This system is owned and operated by Montejo Technology Inc. · <a href="/terms">Terms &amp; policies</a> · <a href="/about">About us</a></footer>
 <?php endif; ?>
-<script src="/assets/app.js?v=2"></script>
+<script src="/assets/app.js?v=5"></script>
 </body>
 </html>
 <?php

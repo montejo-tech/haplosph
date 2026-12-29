@@ -43,7 +43,7 @@ if (is_post()) {
 show_header('Create account', 'bare');
 ?>
 <div class="auth">
-  <img class="auth-logo" src="/assets/logo.svg" alt="">
+  <img class="auth-logo" src="/assets/logo-leaf.png" alt="">
   <h1><?= $asTech ? 'Apply as a technician' : 'Create your account' ?></h1>
   <p class="muted"><?= $asTech ? 'First make your account. Next you\'ll set up your technician profile.' : 'Book massage and beauty services at home.' ?></p>
   <?php foreach ($errors as $e): ?><div class="flash err"><?= e($e) ?></div><?php endforeach; ?>

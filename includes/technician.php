@@ -38,7 +38,12 @@ function find_technicians(array $f, ?int $onlyFavoritesOf = null): array
         if ($min) { $where[] = 'u.birth_date <= CURDATE() - INTERVAL ? YEAR'; $params[] = $min; }
         if ($max) { $where[] = 'u.birth_date > CURDATE() - INTERVAL ? YEAR'; $params[] = $max + 1; }
     }
-    $sql = "SELECT t.*, a.district, a.province, a.lat, a.lng, u.birth_date FROM technicians t JOIN users u ON u.id = t.user_id JOIN areas a ON a.id = t.area_id $join
+    // Budget and rating filters. The starting price is the lowest price the technician sets for an active service.
+    if (!empty($f['price_max'])) { $where[] = '(SELECT MIN(ts.price) FROM technician_services ts JOIN services s ON s.id = ts.service_id WHERE ts.technician_id = t.id AND s.active = 1) <= ?'; $params[] = (float)$f['price_max']; }
+    if (!empty($f['min_rating'])) { $where[] = 't.rating_avg >= ?'; $params[] = (float)$f['min_rating']; }
+    $sql = "SELECT t.*, a.district, a.province, a.lat, a.lng, u.birth_date,
+            (SELECT MIN(ts.price) FROM technician_services ts JOIN services s ON s.id = ts.service_id WHERE ts.technician_id = t.id AND s.active = 1) AS start_price
+            FROM technicians t JOIN users u ON u.id = t.user_id JOIN areas a ON a.id = t.area_id $join
             WHERE " . implode(' AND ', $where) . ' LIMIT 300';
     $list = get_all($sql, $params);
 
@@ -46,18 +51,28 @@ function find_technicians(array $f, ?int $onlyFavoritesOf = null): array
     $ids = array_map(fn($t) => (int)$t['id'], $list);
     $busy = busy_slots($ids);
     $thumbs = thumbnails($ids);
+    $svcNames = technician_service_names($ids);
     foreach ($list as &$t) {
         $t['km'] = $loc ? distance_km($loc['lat'], $loc['lng'], (float)$t['lat'], (float)$t['lng']) : null;
         $t['earliest'] = $t['availability'] === 'ready' ? earliest_slot($t, $busy[(int)$t['id']] ?? []) : null;
         $t['thumb'] = $thumbs[(int)$t['id']] ?? null;
+        $t['services'] = $svcNames[(int)$t['id']]['names'] ?? [];
+        $t['groups'] = array_keys($svcNames[(int)$t['id']]['groups'] ?? []);
+        [$t['state'], $t['state_label']] = availability_state($t);
     }
     unset($t);
     if ($loc) $list = array_values(array_filter($list, fn($t) => $t['km'] <= 60));
+    // "Available now" = a slot within 2 hours; "today" = a slot later today; "upcoming" = a slot on a later day.
+    if (!empty($f['when'])) {
+        $want = match ($f['when']) { 'now' => ['now'], 'today' => ['now', 'today'], 'upcoming' => ['next'], default => null };
+        if ($want) $list = array_values(array_filter($list, fn($t) => in_array($t['state'], $want, true)));
+    }
     $sort = $f['sort'] ?? 'nearest';
     usort($list, match ($sort) {
         'orders' => fn($a, $b) => $b['orders_count'] <=> $a['orders_count'],
         'rating' => fn($a, $b) => [$b['rating_avg'], $b['rating_count']] <=> [$a['rating_avg'], $a['rating_count']],
         'earliest' => fn($a, $b) => ($a['earliest'] ?? PHP_INT_MAX) <=> ($b['earliest'] ?? PHP_INT_MAX),
+        'price' => fn($a, $b) => ($a['start_price'] ?? PHP_INT_MAX) <=> ($b['start_price'] ?? PHP_INT_MAX),
         default => fn($a, $b) => [$a['availability'] !== 'ready', $a['km'] ?? 0] <=> [$b['availability'] !== 'ready', $b['km'] ?? 0],
     });
     return $list;
@@ -75,8 +90,71 @@ function thumbnails(array $techIds): array
     return $out;
 }
 
+// Active services each technician offers: ['names' => [...], 'groups' => ['wellness' => true, ...]] per technician id.
+function technician_service_names(array $techIds): array
+{
+    if (!$techIds) return [];
+    $in = implode(',', array_fill(0, count($techIds), '?'));
+    $out = [];
+    foreach (get_all("SELECT ts.technician_id, s.name, c.group_name FROM technician_services ts JOIN services s ON s.id = ts.service_id
+                      JOIN service_categories c ON c.id = s.category_id
+                      WHERE s.active = 1 AND ts.technician_id IN ($in) ORDER BY s.sort_order, s.id", array_values($techIds)) as $r) {
+        $id = (int)$r['technician_id'];
+        $out[$id]['names'][] = $r['name'];
+        $out[$id]['groups'][$r['group_name']] = true;
+    }
+    return $out;
+}
+
+// Availability from real bookings: 'now' (a slot within 2 hours), 'today', 'next' (a later day), 'full' (no slot), 'resting'.
+function availability_state(array $t): array
+{
+    if ($t['availability'] !== 'ready') return ['resting', 'Resting'];
+    if (empty($t['earliest'])) return ['full', 'Fully booked'];
+    $e = (int)$t['earliest'];
+    if ($e - time() <= 2 * 3600) return ['now', 'Available now'];
+    if (date('Y-m-d', $e) === date('Y-m-d')) return ['today', 'Available today'];
+    return ['next', 'Next: ' . date('D, M j · g:i A', $e)];
+}
+
+// Image card for the home page listing.
+function listing_card(array $t, array $favIds)
+{
+    $isFav = in_array((int)$t['id'], $favIds, true);
+    $groups = $t['groups'] ?? [];
+    $spec = count($groups) > 1 ? 'Wellness & beauty specialist' : (($groups[0] ?? '') === 'beauty' ? 'Beauty specialist' : 'Wellness specialist');
+    $svc = $t['services'] ?? [];
+    $svcLine = implode(' · ', array_slice($svc, 0, 2)) . (count($svc) > 2 ? ' +' . (count($svc) - 2) . ' more' : '');
+    $ready = in_array($t['state'], ['now', 'today'], true); ?>
+    <article class="lcard">
+      <div class="lc-media">
+        <a class="lc-photo" href="/t/<?= (int)$t['id'] ?>" aria-label="View <?= e($t['display_name']) ?>">
+          <img src="<?= e(file_url($t['thumb'])) ?>" alt="" loading="lazy">
+        </a>
+        <span class="lc-status s-<?= e($t['state']) ?>"><?= e($t['state_label']) ?></span>
+        <?php if (current_user()): ?>
+          <form method="post" action="/favorite/<?= (int)$t['id'] ?>" class="lc-fav"><?= csrf_field() ?><button class="heart<?= $isFav ? ' on' : '' ?>" aria-label="<?= $isFav ? 'Remove from favorites' : 'Add to favorites' ?>"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></button></form>
+        <?php else: ?>
+          <a class="lc-fav" href="/login" aria-label="Log in to save favorites"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></a>
+        <?php endif; ?>
+      </div>
+      <div class="lc-body">
+        <a class="lc-name" href="/t/<?= (int)$t['id'] ?>"><?= e($t['display_name']) ?></a>
+        <p class="lc-spec"><?= e($spec) ?></p>
+        <p class="lc-svc"><?= e($svcLine) ?></p>
+        <p class="lc-meta"><?= $t['km'] !== null ? e(number_format($t['km'], $t['km'] < 10 ? 1 : 0)) . ' km · ' : '' ?><?= e($t['district']) ?></p>
+        <p class="lc-rating"><?= stars((float)$t['rating_avg'], (int)$t['rating_count']) ?></p>
+        <div class="lc-foot">
+          <span class="lc-price"><?= $t['start_price'] !== null ? 'From <b>' . e(peso($t['start_price'])) . '</b>' : '' ?></span>
+          <?php if ($ready): ?><a class="btn sm" href="/book/<?= (int)$t['id'] ?>">Book</a><?php else: ?><a class="btn sm ghost" href="/t/<?= (int)$t['id'] ?>">View</a><?php endif; ?>
+        </div>
+      </div>
+    </article>
+<?php }
+
 function tech_card(array $t, array $favIds)
 {
+    $svc = $t['services'] ?? [];
     $tags = [];
     if ($t['approved_at'] && strtotime($t['approved_at']) > strtotime('-30 days')) $tags[] = 'New arrival';
     elseif ($t['profile_updated_at'] && strtotime($t['profile_updated_at']) > strtotime('-14 days')) $tags[] = 'Newly updated'; ?>
@@ -88,6 +166,7 @@ function tech_card(array $t, array $favIds)
       <div class="tbody">
         <div class="trow"><a class="tname" href="/t/<?= (int)$t['id'] ?>"><?= e($t['display_name']) ?></a>
           <span class="earliest"><?= $t['earliest'] ? 'Earliest ' . e(date(date('Y-m-d', $t['earliest']) === date('Y-m-d') ? 'H:i' : 'D H:i', $t['earliest'])) : status_badge($t['availability']) ?></span></div>
+        <?php if ($svc): ?><p class="tservices"><?= e(implode(' · ', array_slice($svc, 0, 3))) ?><?= count($svc) > 3 ? ' · +' . (count($svc) - 3) . ' more' : '' ?></p><?php endif; ?>
         <?= stars((float)$t['rating_avg'], (int)$t['rating_count']) ?>
         <div class="trow"><span class="muted small"><?= $t['km'] !== null ? e(number_format($t['km'], $t['km'] < 10 ? 1 : 0)) . ' km · ' : '' ?><?= e($t['district']) ?></span>
           <span class="tact">

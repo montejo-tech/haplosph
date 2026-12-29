@@ -28,7 +28,7 @@ if (is_post()) {
 show_header('Setup', 'bare');
 ?>
 <div class="auth">
-  <img class="auth-logo" src="/assets/logo.svg" alt="">
+  <img class="auth-logo" src="/assets/logo-leaf.png" alt="">
   <h1>Create the first admin</h1>
   <p class="muted">This page only works once. After this, add staff from Admin → Settings.</p>
   <?php foreach ($errors as $e): ?><div class="flash err"><?= e($e) ?></div><?php endforeach; ?>
