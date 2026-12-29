@@ -10,10 +10,10 @@ if (is_post()) {
     $email = clean_email(input('email'));
     $emailKey = mb_substr($email, 0, 190);
     $ip = visitor_address();
-    if (too_many_logins($emailKey, $ip)) {
+    $u = get_one('SELECT * FROM users WHERE email = ?', [$email]);
+    if (too_many_logins($emailKey, $ip, is_known_device($u))) {
         $error = 'Too many attempts. Please wait 10 minutes and try again.';
     } else {
-        $u = get_one('SELECT * FROM users WHERE email = ?', [$email]);
         if ($u && password_verify(input('password'), $u['password_hash'])) {
             if ($u['status'] === 'suspended') {
                 $error = 'This account is suspended. Please contact support.';

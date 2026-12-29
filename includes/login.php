@@ -122,6 +122,23 @@ function login_user(array $user)
     $_SESSION['uid'] = (int)$user['id'];
     $_SESSION['session_version'] = (int)$user['session_version'];
     run_query('UPDATE users SET last_active_at = NOW() WHERE id = ?', [$user['id']]);
+    // Remember this device for 90 days. See is_known_device().
+    setcookie('haplosph_device', device_code($user), [
+        'expires' => time() + 90 * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS']),
+    ]);
+}
+
+// A code that only our server can make for this account. It changes when the password changes.
+function device_code(array $user): string
+{
+    return hash_hmac('sha256', 'device:' . $user['id'], $user['password_hash']);
+}
+
+// True if this browser has logged in to this account before.
+function is_known_device(?array $user): bool
+{
+    $code = $_COOKIE['haplosph_device'] ?? '';
+    return $user && is_string($code) && hash_equals(device_code($user), $code);
 }
 
 // The visitor's internet address. One home or phone can own a whole IPv6 block, so only its first half (/64) is kept.
@@ -135,9 +152,10 @@ function visitor_address(): string
 
 // Password guessing limit per 10 minutes:
 // 8 tries for one account from the same address, 30 from the same address, 40 for one account from everywhere.
-function too_many_logins(string $email, string $ip): bool
+// A known device skips the last limit, so a stranger's wrong guesses can't lock out the real owner.
+function too_many_logins(string $email, string $ip, bool $knownDevice): bool
 {
     $r = get_one('SELECT COALESCE(SUM(ip = ? AND email = ?), 0) AS same, COALESCE(SUM(ip = ?), 0) AS address, COALESCE(SUM(email = ?), 0) AS account
                   FROM login_attempts WHERE (ip = ? OR email = ?) AND created_at > NOW() - INTERVAL 10 MINUTE', [$ip, $email, $ip, $email, $ip, $email]);
-    return $r['same'] >= 8 || $r['address'] >= 30 || $r['account'] >= 40;
+    return $r['same'] >= 8 || $r['address'] >= 30 || ($r['account'] >= 40 && !$knownDevice);
 }

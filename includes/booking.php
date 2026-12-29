@@ -261,7 +261,7 @@ function show_timeline(array $b, bool $is_admin = false)
     <ol class="timeline">
       <?php foreach ($events as $e): ?>
         <?php if (!$is_admin && $e['event'] === 'note') continue; ?>
-        <?php if (!$is_admin && $e['event'] === 'paid') $e['note'] = null; ?>
+        <?php if (!$is_admin && !in_array($e['event'], ['cancelled', 'declined', 'expired', 'tip'], true)) $e['note'] = null; ?>
         <li><b><?= e($labels[$e['event']] ?? $e['event']) ?></b> <span class="muted"><?= e(show_date($e['created_at'], 'M j, g:i A')) ?></span><?php if ($e['note']): ?><br><span class="small"><?= e($e['note']) ?></span><?php endif; ?></li>
       <?php endforeach; ?>
     </ol>

@@ -61,6 +61,7 @@ show_header('Booking ' . $code, 'admin');
     <p><?= e(ucfirst($b['payment_method'])) ?> · <?= status_badge($b['payment_status']) ?> <?= $b['payout_id'] ? '· settled #' . (int)$b['payout_id'] : '' ?></p>
     <form method="post" class="form"><?= csrf_field() ?>
       <label>Note<input name="note" maxlength="500" placeholder="Reason or note for the timeline"></label>
+      <p class="small muted">If you cancel, the customer and technician see this note. For everything else, only admins see it.</p>
       <div class="row wrap">
         <button class="btn ghost" name="act" value="note">Add note</button>
         <?php if (isset(TRANSITIONS[$b['status']]['cancelled'])): ?><button class="btn ghost danger" name="act" value="cancel" data-confirm="Cancel this booking and notify both sides?">Cancel booking</button><?php endif; ?>
