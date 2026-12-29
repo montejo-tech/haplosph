@@ -30,7 +30,16 @@ if (is_post()) {
         if (get_value('SELECT COUNT(*) FROM bookings WHERE customer_id = ?', [$id]) || get_value('SELECT COUNT(*) FROM technicians WHERE user_id = ?', [$id])) {
             // Keep booking and money records; remove the personal data.
             run_query("UPDATE users SET full_name = 'Deleted user', email = CONCAT('deleted-', id, '@deleted.invalid'), phone = NULL, birth_date = NULL, password_hash = ?, status = 'suspended', suspend_reason = 'Deleted' WHERE id = ?", [password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT), $id]);
-            run_query("UPDATE technicians SET status = 'suspended', availability = 'resting', gcash_number = NULL, gcash_name = NULL WHERE user_id = ?", [$id]);
+            $techId = (int)get_value('SELECT id FROM technicians WHERE user_id = ?', [$id]);
+            if ($techId) {
+                db()->beginTransaction();
+                lock_technician($techId);
+                run_query("UPDATE technicians SET status = 'suspended', availability = 'resting', display_name = 'Deleted technician', about = '', religion = NULL, admin_note = NULL, gcash_number = NULL, gcash_name = NULL WHERE id = ?", [$techId]);
+                $paths = array_column(get_all('SELECT path FROM technician_files WHERE technician_id = ?', [$techId]), 'path');
+                run_query('DELETE FROM technician_files WHERE technician_id = ?', [$techId]);
+                db()->commit();
+                delete_photo_files($paths);
+            }
             admin_log('user.anonymize', "user:$id");
             flash('Personal data deleted. Booking records were kept for accounting.');
         } else {

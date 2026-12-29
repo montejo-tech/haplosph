@@ -46,19 +46,28 @@ function expire_stale_bookings()
     }
 }
 
-// Active bookings per technician for the next 8 days: [techId => [[start,end],...]]
+// Active bookings per technician for the next 30 days: [techId => [[start,end],...]]
 function busy_slots(array $techIds, int $excludeBookingId = 0): array
 {
     if (!$techIds) return [];
     $in = implode(',', array_fill(0, count($techIds), '?'));
     $out = [];
-    $sql = "SELECT technician_id, scheduled_at, duration_min FROM bookings WHERE technician_id IN ($in) AND id <> ? AND status IN ('pending','accepted','on_the_way','arrived','in_session') AND scheduled_at < NOW() + INTERVAL 8 DAY AND scheduled_at + INTERVAL duration_min MINUTE > NOW()";
+    $sql = "SELECT technician_id, scheduled_at, duration_min FROM bookings WHERE technician_id IN ($in) AND id <> ? AND status IN ('pending','accepted','on_the_way','arrived','in_session') AND scheduled_at < NOW() + INTERVAL 30 DAY AND scheduled_at + INTERVAL duration_min MINUTE > NOW()";
     foreach (get_all($sql, [...array_values($techIds), $excludeBookingId]) as $b) {
         $s = strtotime($b['scheduled_at']);
         // 60 min travel buffer after each job
         $out[(int)$b['technician_id']][] = [$s, $s + ((int)$b['duration_min'] + 60) * 60];
     }
     return $out;
+}
+
+// The 7 days a customer can choose from, like ['2026-12-29', '2026-12-30', ...]
+function bookable_days(): array
+{
+    $first = date('Y-m-d', first_bookable_time());
+    $days = [];
+    for ($i = 0; $i < 7; $i++) $days[] = date('Y-m-d', strtotime("$first +$i day"));
+    return $days;
 }
 
 // True if [start, start+duration] fits the technician's working hours and clashes with nothing.
@@ -107,16 +116,22 @@ function day_slots(array $tech, string $day, int $durationMin, array $busy): arr
     return $out;
 }
 
+// How many of this customer's bookings are waiting for a technician to confirm.
+function waiting_bookings(int $customerId): int
+{
+    return (int)get_value("SELECT COUNT(*) FROM bookings WHERE customer_id = ? AND status = 'pending'", [$customerId]);
+}
+
 function travel_fee(float $km): float
 {
     $fee = (float)setting('travel_base_fee', '50') + max(0, $km - 2) * (float)setting('travel_fee_per_km', '15');
     return round($fee / 10) * 10;
 }
 
-// Price breakdown for one booking.
+// Price breakdown for one booking. A waiting booking that has the discount already counts as using it.
 function quote(float $servicePrice, float $km, int $customerId): array
 {
-    $hasHistory = (int)get_value("SELECT COUNT(*) FROM bookings WHERE customer_id = ? AND status IN ('accepted','on_the_way','arrived','in_session','completed')", [$customerId]) > 0;
+    $hasHistory = (int)get_value("SELECT COUNT(*) FROM bookings WHERE customer_id = ? AND (status IN ('accepted','on_the_way','arrived','in_session','completed') OR (status = 'pending' AND discount > 0))", [$customerId]) > 0;
     $discount = $hasHistory ? 0.0 : min((float)setting('first_booking_discount', '0'), $servicePrice);
     $travel = travel_fee($km);
     $rate = (float)setting('commission_rate', '20');
@@ -236,7 +251,8 @@ function chat_box(array $b, int $meId, bool $open)
 <?php }
 
 // Timeline list for a booking.
-function show_timeline(array $b)
+// Reports, SOS messages and staff notes are private, so only the admin page passes true.
+function show_timeline(array $b, bool $is_admin = false)
 {
     $labels = ['created' => 'Booking requested', 'accepted' => 'Technician confirmed', 'declined' => 'Technician declined', 'expired' => 'Not accepted in time',
         'on_the_way' => 'Technician on the way', 'arrived' => 'Technician arrived', 'in_session' => 'Session started', 'completed' => 'Session completed',
@@ -244,6 +260,8 @@ function show_timeline(array $b)
     $events = get_all('SELECT e.*, u.full_name FROM booking_events e LEFT JOIN users u ON u.id = e.actor_id WHERE e.booking_id = ? ORDER BY e.id', [$b['id']]); ?>
     <ol class="timeline">
       <?php foreach ($events as $e): ?>
+        <?php if (!$is_admin && $e['event'] === 'note') continue; ?>
+        <?php if (!$is_admin && $e['event'] === 'paid') $e['note'] = null; ?>
         <li><b><?= e($labels[$e['event']] ?? $e['event']) ?></b> <span class="muted"><?= e(show_date($e['created_at'], 'M j, g:i A')) ?></span><?php if ($e['note']): ?><br><span class="small"><?= e($e['note']) ?></span><?php endif; ?></li>
       <?php endforeach; ?>
     </ol>

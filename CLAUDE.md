@@ -15,7 +15,7 @@ Owned and operated by Montejo Technology Inc.
 ## Run locally (XAMPP)
 1. Start MySQL in XAMPP.
 2. First time only: `php database/install.php` (creates database `hagodph_booking`, tables and starter services/areas)
-3. `php -S 127.0.0.1:8090 index.php` (preview config `haplosph-php`), or double-click `start.bat`
+3. `php -d extension=gd -S 127.0.0.1:8090 index.php` (preview config `haplosph-php`), or double-click `start.bat`
 4. Open http://127.0.0.1:8090. First time: `/setup` creates the first admin.
 
 ## Code map (see README.md)
@@ -32,6 +32,8 @@ Owned and operated by Montejo Technology Inc.
 - Never create default accounts or passwords.
 - Booking money records are never hard-deleted. Deleting a customer with bookings anonymises them.
 - Status changes go through `change_status()` in `includes/booking.php` only.
+- Reports, SOS and staff notes are private: never show `note` events outside admin (`show_timeline($b, true)` is for admin only).
+- Save photos only with `save_image()` (removes GPS data). ID documents are locked after the application is sent (`document_locked()`).
 - Phone numbers, emails and social links are blocked in profiles, booking notes and chat (`has_contact_info()`).
 
 ## Payments

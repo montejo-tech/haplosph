@@ -35,7 +35,7 @@ function check_csrf()
     }
 }
 
-// The logged-in user, or null.
+// The logged-in user, or null. Changing the password raises session_version, which logs out every other device.
 function current_user(): ?array
 {
     static $user = false;
@@ -43,7 +43,10 @@ function current_user(): ?array
         $user = null;
         if (!empty($_SESSION['uid'])) {
             $user = get_one('SELECT * FROM users WHERE id = ?', [$_SESSION['uid']]);
-            if ($user && $user['status'] === 'suspended') {
+            if ($user && (int)$user['session_version'] !== ($_SESSION['session_version'] ?? 0)) {
+                $_SESSION = [];
+                $user = null;
+            } elseif ($user && $user['status'] === 'suspended') {
                 $_SESSION = [];
                 $user = null;
                 flash('Your account is suspended. Please contact support.', 'err');
@@ -117,12 +120,24 @@ function login_user(array $user)
 {
     session_regenerate_id(true);
     $_SESSION['uid'] = (int)$user['id'];
+    $_SESSION['session_version'] = (int)$user['session_version'];
     run_query('UPDATE users SET last_active_at = NOW() WHERE id = ?', [$user['id']]);
 }
 
-// Password guessing limit per 10 minutes: 8 tries for one account and 30 in total from the same address.
+// The visitor's internet address. One home or phone can own a whole IPv6 block, so only its first half (/64) is kept.
+function visitor_address(): string
+{
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    $packed = @inet_pton($ip);
+    if ($packed === false || strlen($packed) !== 16) return $ip;
+    return inet_ntop(substr($packed, 0, 8) . str_repeat("\0", 8));
+}
+
+// Password guessing limit per 10 minutes:
+// 8 tries for one account from the same address, 30 from the same address, 40 for one account from everywhere.
 function too_many_logins(string $email, string $ip): bool
 {
-    $r = get_one('SELECT COUNT(*) AS total, COALESCE(SUM(email = ?), 0) AS same FROM login_attempts WHERE ip = ? AND created_at > NOW() - INTERVAL 10 MINUTE', [$email, $ip]);
-    return $r['same'] >= 8 || $r['total'] >= 30;
+    $r = get_one('SELECT COALESCE(SUM(ip = ? AND email = ?), 0) AS same, COALESCE(SUM(ip = ?), 0) AS address, COALESCE(SUM(email = ?), 0) AS account
+                  FROM login_attempts WHERE (ip = ? OR email = ?) AND created_at > NOW() - INTERVAL 10 MINUTE', [$ip, $email, $ip, $email, $ip, $email]);
+    return $r['same'] >= 8 || $r['address'] >= 30 || $r['account'] >= 40;
 }

@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
   role ENUM('customer','admin') NOT NULL DEFAULT 'customer',
   gender ENUM('male','female') NULL,
   birth_date DATE NULL,
+  session_version INT UNSIGNED NOT NULL DEFAULT 1, -- goes up when the password changes, logs out other devices
   status ENUM('active','suspended') NOT NULL DEFAULT 'active',
   suspend_reason VARCHAR(255) NULL,
   referral_code VARCHAR(12) NOT NULL UNIQUE,
@@ -268,5 +269,6 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   email VARCHAR(190) NOT NULL,
   ip VARCHAR(45) NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  KEY idx_ip (ip, created_at)
+  KEY idx_ip (ip, created_at),
+  KEY idx_email (email, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

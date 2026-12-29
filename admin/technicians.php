@@ -8,7 +8,7 @@ $qtext = mb_substr(input('q'), 0, 60);
 $where = ['1=1'];
 $p = [];
 if ($status) { $where[] = 't.status = ?'; $p[] = $status; }
-if (input('photos')) $where[] = "EXISTS (SELECT 1 FROM technician_files f WHERE f.technician_id = t.id AND f.status = 'pending' AND f.kind IN ('gallery','certificate'))";
+if (input('photos')) $where[] = "EXISTS (SELECT 1 FROM technician_files f WHERE f.technician_id = t.id AND f.status = 'pending')";
 if ($qtext) { $where[] = '(t.display_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)'; array_push($p, "%$qtext%", "%$qtext%", "%$qtext%"); }
 if (in_array(input('gender'), ['male', 'female'], true)) { $where[] = 't.gender = ?'; $p[] = input('gender'); }
 $list = get_all("SELECT t.*, u.email, u.phone, u.status ustatus, u.last_active_at, a.district,

@@ -9,7 +9,7 @@ if (is_post()) {
     check_csrf();
     $email = clean_email(input('email'));
     $emailKey = mb_substr($email, 0, 190);
-    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    $ip = visitor_address();
     if (too_many_logins($emailKey, $ip)) {
         $error = 'Too many attempts. Please wait 10 minutes and try again.';
     } else {

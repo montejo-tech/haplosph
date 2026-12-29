@@ -20,8 +20,12 @@ if (is_post()) {
     }
     if (!$errors) {
         run_query('UPDATE users SET full_name = ?, phone = ?, gender = ? WHERE id = ?', [$name, $phone, $gender, $u['id']]);
-        if ($newPass !== '') run_query('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($newPass, PASSWORD_DEFAULT), $u['id']]);
-        flash('Your details were saved.');
+        if ($newPass !== '') {
+            run_query('UPDATE users SET password_hash = ?, session_version = session_version + 1 WHERE id = ?', [password_hash($newPass, PASSWORD_DEFAULT), $u['id']]);
+            // Keep this device logged in. All other devices must log in again.
+            login_user(get_one('SELECT * FROM users WHERE id = ?', [$u['id']]));
+        }
+        flash('Your details were saved.' . ($newPass !== '' ? ' Other devices were logged out.' : ''));
         redirect('/account');
     }
 }

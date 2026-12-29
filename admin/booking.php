@@ -71,7 +71,7 @@ show_header('Booking ' . $code, 'admin');
   </section>
 </div>
 <div class="grid2">
-  <section class="card"><h2>Timeline</h2><?php show_timeline($b); ?></section>
+  <section class="card"><h2>Timeline</h2><?php show_timeline($b, true); ?></section>
   <section class="card"><h2>Chat (read only)</h2>
     <?php if (!$msgs): ?><p class="muted small">No messages.</p><?php endif; ?>
     <div class="chat-log static"><?php foreach ($msgs as $m): ?><div class="msg<?= (int)$m['sender_id'] === (int)$b['tech_user_id'] ? ' theirs' : ' mine' ?>"><b><?= e((int)$m['sender_id'] === (int)$b['tech_user_id'] ? $b['tech_name'] : $m['full_name']) ?></b><?= e($m['body']) ?><small><?= e(show_date($m['created_at'], 'M j g:i A')) ?></small></div><?php endforeach; ?></div>

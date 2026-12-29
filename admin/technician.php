@@ -11,8 +11,17 @@ if (is_post()) {
     $tlink = '/tech/profile';
     switch ($act) {
         case 'approve':
+            // Approve only if the photos are the same ones the admin was looking at.
+            db()->beginTransaction();
+            lock_technician($id);
+            if (input('files_version') !== files_version($id)) {
+                db()->rollBack();
+                flash('The photos changed while you were checking. Please look at them again before approving.', 'err');
+                break;
+            }
             run_query("UPDATE technicians SET status = 'approved', admin_note = NULL, approved_at = COALESCE(approved_at, NOW()) WHERE id = ?", [$id]);
             run_query("UPDATE technician_files SET status = 'approved' WHERE technician_id = ? AND status = 'pending'", [$id]);
+            db()->commit();
             notify((int)$t['user_id'], 'You\'re approved! 🎉', 'Switch to Ready on your dashboard to start getting bookings.', '/tech');
             admin_log('technician.approve', "technician:$id");
             flash('Approved. All pending files were approved too.');
@@ -62,6 +71,7 @@ if (is_post()) {
     }
     redirect('/admin/technician/' . $id);
 }
+$filesVersion = files_version($id); // read before the photos, so a new upload can't slip in between
 $files = tech_files($id);
 $prices = tech_prices($id);
 $violations = get_all('SELECT v.*, u.full_name admin FROM violations v JOIN users u ON u.id = v.created_by WHERE v.user_id = ? ORDER BY v.id DESC', [$t['user_id']]);
@@ -93,7 +103,7 @@ $age = $t['birth_date'] ? (int)date_diff(date_create($t['birth_date']), date_cre
   </section>
   <section class="card">
     <h2>Decision</h2>
-    <form method="post" class="form"><?= csrf_field() ?>
+    <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="files_version" value="<?= e($filesVersion) ?>">
       <label>Note to technician <span class="muted">(required for changes, reject, suspend)</span><textarea name="note" rows="3" maxlength="500" placeholder="e.g. Please replace photo 2, no logos."></textarea></label>
       <div class="row wrap">
         <?php if ($t['status'] !== 'approved' && $t['status'] !== 'suspended'): ?><button class="btn" name="act" value="approve">Approve</button><?php endif; ?>

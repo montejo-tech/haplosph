@@ -17,6 +17,9 @@ foreach ($prices as $p) if ((int)$p['id'] === $v['price_id']) $chosen = $p;
 $chosen ??= $prices[0] ?? null;
 if (!$chosen) show_error(404, 'This technician has no services yet.');
 $busy = busy_slots([$techId])[$techId] ?? [];
+$days = bookable_days();
+$dayOk = in_array($v['day'], $days, true);
+if (!$dayOk) $v['day'] = $days[0];
 $slots = day_slots($t, $v['day'], (int)$chosen['duration_min'], $busy);
 $area = $v['area_id'] ? get_one('SELECT * FROM areas WHERE id = ? AND active = 1', [$v['area_id']]) : null;
 $km = 0.0;
@@ -33,14 +36,26 @@ if (is_post() && input('confirm')) {
     if (!$area) $errors[] = 'Please choose the city where the service will happen.';
     elseif ($km > 60) $errors[] = 'That address is too far from this technician (' . round($km) . ' km).';
     if (mb_strlen($v['address']) < 8) $errors[] = 'Please enter your full address (building, unit, street, landmark).';
-    if (!$start || !slot_fits($t, $start, (int)$chosen['duration_min'], $busy) || $start < first_bookable_time()) $errors[] = 'That time is no longer available. Please choose another.';
+    // Only accept a day and time that the form really offered.
+    if (!$dayOk || !in_array($start, $slots, true)) $errors[] = 'That time is no longer available. Please choose another.';
     if (has_contact_info($v['notes'])) $errors[] = 'Please don\'t put phone numbers or social links in the notes. Use the in-app chat.';
-    if ((int)get_value("SELECT COUNT(*) FROM bookings WHERE customer_id = ? AND status = 'pending'", [$u['id']]) >= 2) $errors[] = 'You already have bookings waiting for confirmation. Please wait for them first.';
+    if (waiting_bookings((int)$u['id']) >= 2) $errors[] = 'You already have bookings waiting for confirmation. Please wait for them first.';
     if (!$errors) {
         db()->beginTransaction();
-        // Lock the technician row so two customers can't take the same slot at once.
+        // Lock the customer, so the same person can't send two bookings at once and use the discount twice.
+        get_value('SELECT id FROM users WHERE id = ? FOR UPDATE', [$u['id']]);
+        // Lock the technician, so two customers can't take the same time at once.
         get_value('SELECT id FROM technicians WHERE id = ? FOR UPDATE', [$techId]);
-        if (!slot_fits($t, $start, (int)$chosen['duration_min'], busy_slots([$techId])[$techId] ?? [])) {
+        // Check again now that nobody else can change anything.
+        $newQuote = quote((float)$chosen['price'], $km, (int)$u['id']);
+        if (waiting_bookings((int)$u['id']) >= 2) {
+            db()->rollBack();
+            $errors[] = 'You already have bookings waiting for confirmation. Please wait for them first.';
+        } elseif ($newQuote['total'] != $quote['total']) {
+            db()->rollBack();
+            $quote = $newQuote;
+            $errors[] = 'The price changed. Please check the new total, then request the booking again.';
+        } elseif (!slot_fits($t, $start, (int)$chosen['duration_min'], busy_slots([$techId])[$techId] ?? [])) {
             db()->rollBack();
             $errors[] = 'Someone just booked that time. Please choose another.';
         } else {
@@ -79,9 +94,9 @@ show_header('Book ' . $t['display_name']);
   </section>
   <section class="card"><h2>2. Date &amp; time</h2>
     <div class="days">
-      <?php for ($i = 0; $i < 7; $i++): $d = date('Y-m-d', strtotime(date('Y-m-d', first_bookable_time()) . " +$i day")); ?>
+      <?php foreach ($days as $d): ?>
         <label class="day"><input type="radio" name="day" value="<?= $d ?>" <?= $v['day'] === $d ? 'checked' : '' ?> data-reload><span><?= date('D', strtotime($d)) ?><b><?= date('j', strtotime($d)) ?></b><?= date('M', strtotime($d)) ?></span></label>
-      <?php endfor; ?>
+      <?php endforeach; ?>
     </div>
     <?php if (!$slots): ?><p class="hint">No free times on this day. Try another day.</p><?php endif; ?>
     <div class="slots">
@@ -93,7 +108,7 @@ show_header('Book ' . $t['display_name']);
   <section class="card"><h2>3. Where</h2>
     <label>City / municipality<?= str_replace('<select', '<select data-reload', area_select('area_id', $v['area_id'] ?: null)) ?></label>
     <label>Full address<input name="address" value="<?= e($v['address']) ?>" maxlength="255" placeholder="Building, unit no., street, barangay, landmark"></label>
-    <p class="small muted">Your technician sees only your city until they confirm. Then they see the full address.</p>
+    <p class="small muted">Your technician sees only your city until they confirm. Then they see the full address and your notes.</p>
     <label>Notes for the technician <span class="muted">(optional)</span><textarea name="notes" maxlength="500" placeholder="Gate code, parking, pressure preference, allergies…"><?= e($v['notes']) ?></textarea></label>
   </section>
   <section class="card"><h2>4. Payment</h2>

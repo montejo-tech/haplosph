@@ -18,7 +18,7 @@ $topArea = get_all("SELECT a.district, COUNT(*) n FROM bookings b JOIN areas a O
 $topSvc = get_all("SELECT s.name, COUNT(*) n, SUM(b.total) gross FROM bookings b JOIN services s ON s.id = b.service_id WHERE b.status = 'completed' AND DATE(b.scheduled_at) BETWEEN ? AND ? GROUP BY s.id ORDER BY gross DESC LIMIT 7", $p);
 $queue = [
     'Technicians to review' => [(int)get_value("SELECT COUNT(*) FROM technicians WHERE status = 'pending'"), '/admin/technicians?status=pending'],
-    'Photos to check' => [(int)get_value("SELECT COUNT(*) FROM technician_files f JOIN technicians t ON t.id = f.technician_id WHERE f.status = 'pending' AND f.kind IN ('gallery','certificate') AND t.status = 'approved'"), '/admin/technicians?photos=1'],
+    'Photos to check' => [(int)get_value("SELECT COUNT(*) FROM technician_files f JOIN technicians t ON t.id = f.technician_id WHERE f.status = 'pending' AND t.status = 'approved'"), '/admin/technicians?photos=1'],
     'Open reports' => [(int)get_value("SELECT COUNT(*) FROM reports WHERE status = 'open'"), '/admin/reports'],
     'Waiting for technician' => [(int)get_value("SELECT COUNT(*) FROM bookings WHERE status = 'pending'"), '/admin/bookings?status=pending'],
 ];

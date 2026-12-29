@@ -122,6 +122,31 @@ function tech_files(int $techId): array
 }
 
 // What is still missing before a technician can submit for review.
+// ID documents are checked by the admin, so a technician can't swap them after sending the application.
+const ID_DOCUMENTS = ['id_front', 'selfie', 'clearance'];
+const DOCUMENT_LOCKED_MESSAGE = 'This document was already sent for checking. Please contact support if you need to change it.';
+
+// True if the technician may not replace or delete this file. A rejected document can always be replaced.
+function document_locked(array $t, array $file): bool
+{
+    if (!in_array($file['kind'], ID_DOCUMENTS, true) || $file['status'] === 'rejected') return false;
+    return in_array($t['status'], ['pending', 'approved', 'suspended'], true);
+}
+
+// Use inside a transaction. Others must wait before they can change this technician's photos or approval.
+function lock_technician(int $techId): array
+{
+    return get_one('SELECT * FROM technicians WHERE id = ? FOR UPDATE', [$techId]);
+}
+
+// A short text that changes when any file is added, removed or checked, like "5:pending,6:approved"
+function files_version(int $techId): string
+{
+    $list = [];
+    foreach (get_all('SELECT id, status FROM technician_files WHERE technician_id = ? ORDER BY id', [$techId]) as $f) $list[] = $f['id'] . ':' . $f['status'];
+    return implode(',', $list);
+}
+
 function tech_missing(array $t): array
 {
     $f = tech_files((int)$t['id']);

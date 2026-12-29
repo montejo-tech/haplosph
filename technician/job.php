@@ -39,7 +39,7 @@ $show = address_visible_to_tech($b) || $b['status'] === 'completed';
     <dt>When</dt><dd><?= e(show_date($b['scheduled_at'], 'l, M j · g:i A')) ?></dd>
     <dt>Where</dt><dd><?php if ($show): ?><?= e($b['address']) ?><br><?php endif; ?><span class="muted"><?= e($b['district'] . ', ' . $b['province']) ?> · <?= e($b['distance_km']) ?> km</span>
       <?php if ($show && $b['status'] !== 'completed'): ?><br><a class="small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=<?= urlencode($b['address'] . ', ' . $b['district'] . ', ' . $b['province']) ?>">Open in Google Maps</a><?php endif; ?></dd>
-    <?php if ($b['notes']): ?><dt>Notes</dt><dd><?= e($b['notes']) ?></dd><?php endif; ?>
+    <?php if ($b['notes'] && address_visible_to_tech($b)): ?><dt>Notes</dt><dd><?= e($b['notes']) ?></dd><?php endif; ?>
     <dt>Collect in cash</dt><dd><b><?= peso($b['total']) ?></b><?= $b['tip'] > 0 ? ' + ' . peso($b['tip']) . ' tip' : '' ?></dd>
     <dt>You earn</dt><dd><?= peso($b['technician_earning'] + $b['tip']) ?> <span class="muted small">(service <?= peso($b['service_price']) ?> − <?= e((float)$b['commission_rate']) ?>% commission <?= peso($b['commission']) ?> + travel <?= peso($b['travel_fee']) ?><?= $b['tip'] > 0 ? ' + tip' : '' ?>)</span></dd>
     <?php if ($b['discount'] > 0): ?><dt>Discount</dt><dd><?= peso($b['discount']) ?> <span class="muted small">paid by HaplosPH, deducted from what you owe us</span></dd><?php endif; ?>
