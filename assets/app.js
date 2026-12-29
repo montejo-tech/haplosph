@@ -128,14 +128,6 @@
   var auto = document.querySelector('[data-refresh]:not([data-requests])');
   if (auto) setTimeout(function () { if (!document.querySelector('input:focus, textarea:focus')) location.reload(); }, +auto.dataset.refresh * 1000);
 
-  // Home rows: the arrow buttons scroll their own row sideways.
-  document.querySelectorAll('[data-scroll]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var track = b.closest('.hrow') && b.closest('.hrow').querySelector('.hrow-track');
-      if (track) track.scrollBy({ left: (+b.dataset.scroll) * track.clientWidth * 0.8, behavior: 'smooth' });
-    });
-  });
-
   // Home loading screen: fade it out when the page is ready (shown at least 1.6 s so it does not flash).
   var loader = document.getElementById('loader');
   if (loader) {

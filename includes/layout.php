@@ -28,7 +28,7 @@ function show_header($title, $area = 'customer', $body_class = '')
 <meta name="csrf" content="<?= e(csrf_token()) ?>">
 <title><?= e($title) ?> · <?= e($app) ?></title>
 <link rel="icon" type="image/png" href="/assets/logo-leaf.png">
-<link rel="stylesheet" href="/assets/app.css?v=20">
+<link rel="stylesheet" href="/assets/app.css?v=21">
 </head>
 <body class="area-<?= e($area) ?><?= $body_class ? ' ' . e($body_class) : '' ?>">
 <?php if ($area === 'admin'): ?>
@@ -113,7 +113,7 @@ function show_footer($area = 'customer')
 <?php endif; ?>
 <footer class="foot"><span>This system is owned and operated by Montejo Technology Inc.</span><nav class="foot-links" aria-label="Footer"><a href="/terms">Terms &amp; policies</a><a href="/about">About us</a></nav></footer>
 <?php endif; ?>
-<script src="/assets/app.js?v=8"></script>
+<script src="/assets/app.js?v=9"></script>
 </body>
 </html>
 <?php

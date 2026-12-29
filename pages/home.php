@@ -1,9 +1,8 @@
 <?php
-// Home page: available technicians in rows, with a search bar above. Filters switch the rows to one grid.
-// Address: /
+// Home page: available technicians in one grid, with search and filters above.
+// Ready technicians come first (relevance sort). Address: /
 
 const HOME_PER_PAGE = 12;
-const HOME_ROW_SIZE = 12;
 
 $f = [
     'group' => in_array(input('group'), ['wellness', 'beauty'], true) ? input('group') : '',
@@ -25,24 +24,6 @@ $favIds = $u ? array_map('intval', array_column(get_all('SELECT technician_id FR
 $services = get_all('SELECT s.id, s.name, c.group_name FROM services s JOIN service_categories c ON c.id = s.category_id WHERE s.active = 1 ORDER BY c.sort_order, s.sort_order');
 $accept_minutes = (int)setting('accept_timeout_minutes', '15');
 
-// With any filter (other than the category tab) the page shows one grid. Without filters it shows rows.
-$filtered = $f['service'] || $f['when'] || $f['min_rating'] || $f['price_max'] || $f['gender'] || $f['q'] || $f['sort'] !== 'nearest';
-
-// Rows, all built from the same real list.
-$rows = [];
-if (!$filtered) {
-    $rows['Available now'] = array_values(array_filter($list, fn($t) => $t['state'] === 'now'));
-    $rows['Available today'] = array_values(array_filter($list, fn($t) => $t['state'] === 'today'));
-    $rows['Upcoming schedule'] = array_values(array_filter($list, fn($t) => $t['state'] === 'next'));
-    $rated = array_values(array_filter($list, fn($t) => (int)$t['rating_count'] > 0));
-    usort($rated, fn($a, $b) => [$b['rating_avg'], $b['rating_count']] <=> [$a['rating_avg'], $a['rating_count']]);
-    $rows['Top rated'] = $rated;
-    $priced = array_values(array_filter($list, fn($t) => $t['start_price'] !== null));
-    usort($priced, fn($a, $b) => $a['start_price'] <=> $b['start_price']);
-    $rows['Lowest prices'] = $priced;
-    foreach ($rows as $k => $rowList) $rows[$k] = array_slice($rowList, 0, HOME_ROW_SIZE);
-    $rows = array_filter($rows, fn($r) => $r);
-}
 $shown = array_slice($list, 0, $page * HOME_PER_PAGE);
 $anyFilter = array_filter($_GET, fn($v, $k) => $v !== '' && $v !== null && $k !== 'page', ARRAY_FILTER_USE_BOTH);
 
@@ -106,8 +87,7 @@ show_header('Explore', 'customer', 'is-home');
     <h1><?= $readyNow ? e(plural($readyNow, 'technician')) . ' ready to book' : 'Technicians' ?></h1>
     <p class="muted">
       <?php if (!$total): ?><?= $anyFilter ? 'No technicians match these filters.' : 'No technicians on HaplosPH yet.' ?>
-      <?php elseif ($filtered): ?>Showing <?= min($total, $page * HOME_PER_PAGE) ?> of <?= e(plural($total, 'technician')) ?>.
-      <?php else: ?><?= e(plural($total, 'technician')) ?> on HaplosPH. Available technicians are shown first.<?php endif; ?>
+      <?php else: ?>Showing <?= min($total, $page * HOME_PER_PAGE) ?> of <?= e(plural($total, 'technician')) ?><?= $anyFilter ? '.' : '. Available technicians are shown first.' ?><?php endif; ?>
     </p>
   </section>
 
@@ -116,20 +96,6 @@ show_header('Explore', 'customer', 'is-home');
       <p><?= $anyFilter ? 'No technicians match these filters yet. Try a different time, rating or price.' : 'No technicians are available right now. Check back soon.' ?></p>
       <?php if ($anyFilter): ?><a class="btn ghost" href="/">Clear filters</a><?php endif; ?>
     </div>
-  <?php elseif (!$filtered): ?>
-    <?php foreach ($rows as $title => $rowList): ?>
-      <section class="hrow">
-        <div class="hrow-head">
-          <h2><?= e($title) ?></h2>
-          <div class="hrow-arrows">
-            <button type="button" class="arrow-btn" data-scroll="-1" aria-label="Scroll left">‹</button>
-            <button type="button" class="arrow-btn" data-scroll="1" aria-label="Scroll right">›</button>
-          </div>
-        </div>
-        <div class="hrow-track"><?php foreach ($rowList as $t) listing_card($t, $favIds); ?></div>
-      </section>
-    <?php endforeach; ?>
-    <p class="hrow-more"><a href="<?= e(home_link(['sort' => 'nearest', 'when' => 'today'])) ?>">See all technicians →</a></p>
   <?php else: ?>
     <div class="home-list"><?php foreach ($shown as $t) listing_card($t, $favIds); ?></div>
     <?php if ($total > count($shown)): ?>
