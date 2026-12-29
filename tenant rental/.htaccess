@@ -1,0 +1,7 @@
+# Keep application code, configuration, secrets and private storage out of the web.
+# The site is served from the public/ folder: open http://localhost/tenant%20rental/public/
+Options -Indexes
+
+RewriteEngine On
+RewriteRule ^(app|config|database|routes|scripts|storage|tests|vendor)(/|$) - [F,L]
+RewriteRule (^|/)\.(env|git|gitignore|htaccess)([^/]*)$ - [F,L]
