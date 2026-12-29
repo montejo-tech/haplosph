@@ -41,9 +41,9 @@ Owned and operated by Montejo Technology Inc.
 ## Live server (haplosph.com)
 - DigitalOcean `134.209.100.136`, shared with Chloes POS and three other sites. Touch only HaplosPH files there.
 - Login: `ssh -i ~/.ssh/chloes_digitalocean root@134.209.100.136`. Deploy only when asked.
-- **The live server still runs the old layout (commit 614642b, folder `/var/www/haplosph/php`).** The first deploy of the new layout is a one-time move: back up, unpack into `/var/www/haplosph/app`, copy `php/config/local.php` to `app/config/` and `php/storage/uploads/*` to `app/uploads/`, then update the Caddy site (serve only `/assets/*`, send everything else to `index.php`), `open_basedir` in the PHP pool and the uploads path in the backup job. Do not unpack the new layout over the old folder.
+- App `/var/www/haplosph/app`. The old layout is still in `/var/www/haplosph/php`, unused.
 - Caddy `/etc/caddy/sites/haplosph.caddy` · PHP pool `haplosph` · database and DB user `haplosph` · errors `/var/log/haplosph-php.log`
-- Send committed code only: `git -c core.autocrlf=false archive HEAD | ssh ...`, then run any new `migrate-*.sql`.
+- Update from Git Bash (committed code only; keeps the live config and uploads): `git -c core.autocrlf=false archive HEAD | ssh -i ~/.ssh/chloes_digitalocean root@134.209.100.136 'umask 022; tar -x --no-same-owner --exclude=uploads -C /var/www/haplosph/app'`, then run any new `migrate-*.sql` with `mysql haplosph`.
 - Check from the server: `curl http://127.0.0.1:8085/`. Daily backups (14 days, same server): `/var/backups/haplosph`.
 - The first admin is created at `/setup?key=<setup_key from live local.php>`.
 
