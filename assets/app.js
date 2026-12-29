@@ -194,7 +194,22 @@
   var googleBtn = document.querySelector('[data-google]');
   if (googleBtn) googleBtn.addEventListener('click', function () {
     var note = document.querySelector('[data-google-note]');
-    if (note) note.textContent = 'Google sign-up is coming soon. Please use the form above for now.';
+    if (note) note.textContent = 'Google sign-in is coming soon. Please use email and password for now.';
+  });
+
+  // Log-in form: live email hint and a loading state on submit.
+  var loginEmail = document.getElementById('l-email');
+  if (loginEmail) loginEmail.addEventListener('input', function () {
+    var v = loginEmail.value.trim(), f = loginEmail.closest('.field'), h = f.querySelector('[data-hint]');
+    if (!v) { f.className = 'field'; h.textContent = ''; return; }
+    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    f.className = 'field ' + (ok ? 'ok' : 'bad');
+    h.textContent = ok ? '' : 'Please enter a valid email.';
+  });
+  var loginForm = document.querySelector('[data-login-form]');
+  if (loginForm) loginForm.addEventListener('submit', function () {
+    var b = loginForm.querySelector('[data-login-btn]');
+    if (b) { b.disabled = true; b.textContent = 'Logging in…'; }
   });
   var nameInput = document.querySelector('[data-check="name"] input');
   if (nameInput) nameInput.addEventListener('input', function () {

@@ -247,6 +247,52 @@ details[open] > summary { margin-bottom: 10px; }
 .google-note:empty { display: none; }
 @media (min-width: 820px) and (max-height: 700px) { .google-btn { min-height: 38px; } }
 
+/* Log-in page (Facebook-style): no top bar, centred card, interactive fields */
+body.is-login .topbar { justify-content: flex-start; }
+body.is-login .page { padding: 12px 16px 0; }
+body.is-login .login-split { margin-top: 12px; margin-bottom: 0; }
+body.is-login .login-split.solo { margin-top: 20px; }
+.back-home { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--ink); text-decoration: none; transition: background .15s; }
+.back-home:hover { background: var(--green-50); color: var(--green); }
+body.is-login .login-split.solo { grid-template-columns: 1fr; max-width: 420px; margin: 40px auto 0; }
+@media (min-width: 820px) {
+  body.is-login .login-split.solo { grid-template-columns: .9fr 1fr; gap: 24px; max-width: 880px; margin: 12px auto 0; }
+  body.is-login .login-split.solo .login-context { padding: 24px; }
+}
+/* Animated touches for log-in and sign-up: subtle, and off when the visitor prefers less motion */
+@keyframes auth-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes auth-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+body.area-bare .signup-card, body.is-login .login-card { animation: auth-rise .6s cubic-bezier(.2, .7, .2, 1) both; }
+body.area-bare .signup-aside, body.is-login .lp-tech, body.is-login .login-context { animation: auth-rise .6s .1s cubic-bezier(.2, .7, .2, 1) both; }
+body.area-bare .signup-logo, body.is-login .login-logo { transform-origin: 50% 85%; animation: auth-sway 6s ease-in-out infinite; }
+body.area-bare .signup-points li { animation: auth-rise .5s both; }
+body.area-bare .signup-points li:nth-child(2) { animation-delay: .12s; }
+body.area-bare .signup-points li:nth-child(3) { animation-delay: .24s; }
+body.area-bare .signup-points li:nth-child(4) { animation-delay: .36s; }
+.login-btn, .signup-btn, .google-btn, .login-create { transition: transform .2s ease, box-shadow .2s ease, background .15s; }
+.login-btn:hover:not(:disabled), .signup-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(6, 78, 59, .22); }
+.google-btn:hover, .login-create:hover { transform: translateY(-1px); }
+body.area-bare .field input:focus { box-shadow: 0 0 0 3px rgba(163, 230, 53, .45); }
+@media (prefers-reduced-motion: reduce) { body.area-bare *, body.is-login * { animation: none !important; transition: none !important; } }
+
+.login-card { margin: 0; padding: 28px; }
+.login-logo { width: 56px; height: 56px; border-radius: 14px; display: block; margin: 0 auto 10px; }
+.login-card h1 { text-align: center; font-size: 1.5rem; margin: 0 0 4px; color: var(--h-forest); }
+.login-sub { text-align: center; margin: 0 0 16px; }
+.login-form { display: grid; gap: 12px; }
+.login-form .field > label { font-size: .88rem; }
+.login-form input { min-height: 46px; }
+.login-form .pw-wrap input { min-height: 44px; }
+.login-btn { min-height: 48px; font-size: 1.05rem; border-radius: 12px; }
+.login-btn::after { content: none !important; }
+.login-btn:disabled { background: var(--green-700); opacity: .75; cursor: progress; }
+.login-divider { height: 1px; background: var(--line); margin: 18px 0 16px; }
+.login-create { min-height: 46px; border-radius: 12px; }
+.login-tech { margin: 14px 0 0; }
+.login-tech a { color: var(--green); font-weight: 600; }
+.login-split.solo .login-card .or-line { margin-top: 14px; }
+.login-split.solo .google-note { margin: 6px 0 0; }
+
 /* Log-in page opened from Book: chosen technician on the left, log-in form on the right */
 .login-split { display: grid; gap: 18px; align-items: start; margin: 24px auto; }
 .login-split .auth { margin: 0; max-width: none; }

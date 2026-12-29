@@ -65,7 +65,9 @@ function require_login(): array
     if (!$u) {
         $_SESSION['after_login'] = $_SERVER['REQUEST_URI'];
         flash('Please log in first.', 'err');
-        redirect('/login');
+        // A Book button adds ?booking=1 so the login page knows to show the technician.
+        $path = (string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        redirect(str_starts_with($path, '/book/') ? '/login?booking=1' : '/login');
     }
     return $u;
 }

@@ -28,7 +28,7 @@ function show_header($title, $area = 'customer', $body_class = '')
 <meta name="csrf" content="<?= e(csrf_token()) ?>">
 <title><?= e($title) ?> · <?= e($app) ?></title>
 <link rel="icon" type="image/png" href="/assets/logo-leaf.png">
-<link rel="stylesheet" href="/assets/app.css?v=14">
+<link rel="stylesheet" href="/assets/app.css?v=20">
 </head>
 <body class="area-<?= e($area) ?><?= $body_class ? ' ' . e($body_class) : '' ?>">
 <?php if ($area === 'admin'): ?>
@@ -52,6 +52,7 @@ function show_header($title, $area = 'customer', $body_class = '')
   <main class="admin-main">
 <?php else: ?>
 <header class="topbar">
+  <?php if ($body_class === 'is-login'): ?><a class="back-home" href="/" aria-label="Back to home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><?php endif; ?>
   <a class="brand" href="<?= $area === 'tech' ? '/tech' : '/' ?>"><img src="/assets/logo-leaf.png" alt=""><span><?= e($app) ?><?= $area === 'tech' ? ' <small>Technician</small>' : '' ?></span></a>
   <?php if ($area === 'customer'): ?>
   <nav class="topnav">
@@ -77,7 +78,7 @@ function show_header($title, $area = 'customer', $body_class = '')
       <?php if ($u['role'] === 'admin'): ?><a class="chip" href="/admin">Admin</a><?php endif; ?>
     <?php else: ?>
       <?php if ($area === 'customer'): ?><a class="host-link" href="/register?as=technician">Become a technician</a><?php endif; ?>
-      <a class="chip" href="/login">Log in</a>
+      <?php if ($body_class !== 'is-login'): ?><a class="chip" href="/login">Log in</a><?php endif; ?>
     <?php endif; ?>
   </div>
 </header>
@@ -112,7 +113,7 @@ function show_footer($area = 'customer')
 <?php endif; ?>
 <footer class="foot"><span>This system is owned and operated by Montejo Technology Inc.</span><nav class="foot-links" aria-label="Footer"><a href="/terms">Terms &amp; policies</a><a href="/about">About us</a></nav></footer>
 <?php endif; ?>
-<script src="/assets/app.js?v=7"></script>
+<script src="/assets/app.js?v=8"></script>
 </body>
 </html>
 <?php
