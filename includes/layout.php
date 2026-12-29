@@ -28,7 +28,7 @@ function show_header($title, $area = 'customer', $body_class = '')
 <meta name="csrf" content="<?= e(csrf_token()) ?>">
 <title><?= e($title) ?> · <?= e($app) ?></title>
 <link rel="icon" type="image/png" href="/assets/logo-leaf.png">
-<link rel="stylesheet" href="/assets/app.css?v=6">
+<link rel="stylesheet" href="/assets/app.css?v=14">
 </head>
 <body class="area-<?= e($area) ?><?= $body_class ? ' ' . e($body_class) : '' ?>">
 <?php if ($area === 'admin'): ?>
@@ -110,9 +110,9 @@ function show_footer($area = 'customer')
   <a href="/tech/profile"<?= menu_on('/tech/profile') ?>><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-5 8-5s6.5 1 8 5"/></svg>Profile</a>
 </nav>
 <?php endif; ?>
-<footer class="foot">This system is owned and operated by Montejo Technology Inc. · <a href="/terms">Terms &amp; policies</a> · <a href="/about">About us</a></footer>
+<footer class="foot"><span>This system is owned and operated by Montejo Technology Inc.</span><nav class="foot-links" aria-label="Footer"><a href="/terms">Terms &amp; policies</a><a href="/about">About us</a></nav></footer>
 <?php endif; ?>
-<script src="/assets/app.js?v=5"></script>
+<script src="/assets/app.js?v=7"></script>
 </body>
 </html>
 <?php

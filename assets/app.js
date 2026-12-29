@@ -148,6 +148,83 @@
     setTimeout(hideLoader, 8000); // never leave it on screen if a resource hangs
   }
 
+  // Sign-up form: show/hide password, strength meter, live hints. The server still checks everything.
+  document.querySelectorAll('[data-pw-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = document.getElementById(b.dataset.pwToggle);
+      var show = i.type === 'password';
+      i.type = show ? 'text' : 'password';
+      b.textContent = show ? 'Hide' : 'Show';
+      b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+  });
+  var pwMain = document.querySelector('[data-pw-main]');
+  var pwConfirm = document.querySelector('[data-pw-confirm]');
+  function setField(name, state, msg) {
+    var f = document.querySelector('[data-check="' + name + '"]');
+    if (!f) return;
+    f.classList.toggle('ok', state === 'ok');
+    f.classList.toggle('bad', state === 'bad');
+    var h = f.querySelector('[data-hint]');
+    if (h) h.textContent = msg || '';
+  }
+  function checkMatch() {
+    if (!pwConfirm) return;
+    if (!pwConfirm.value) return setField('confirm', '', '');
+    setField('confirm', pwConfirm.value === pwMain.value ? 'ok' : 'bad', pwConfirm.value === pwMain.value ? 'Passwords match.' : 'Passwords don\'t match yet.');
+  }
+  if (pwMain) {
+    var meter = document.querySelector('[data-meter]');
+    var meterText = document.querySelector('[data-meter-text]');
+    var labels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+    pwMain.addEventListener('input', function () {
+      var v = pwMain.value, s = 0;
+      if (v.length >= 8) s++;
+      if (v.length >= 12) s++;
+      if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++;
+      if (/\d/.test(v) && /[^A-Za-z0-9]/.test(v)) s++;
+      s = v ? Math.max(1, Math.min(4, s)) : 0;
+      meter.className = 'pw-meter' + (s ? ' lvl-' + s : '');
+      meterText.textContent = v ? labels[s] + (v.length < 8 ? ' · at least 8 characters' : '') : 'Use 8 or more characters.';
+      checkMatch();
+    });
+    pwConfirm.addEventListener('input', checkMatch);
+  }
+  // Google button: sign-in is not connected yet, so show a short note.
+  var googleBtn = document.querySelector('[data-google]');
+  if (googleBtn) googleBtn.addEventListener('click', function () {
+    var note = document.querySelector('[data-google-note]');
+    if (note) note.textContent = 'Google sign-up is coming soon. Please use the form above for now.';
+  });
+  var nameInput = document.querySelector('[data-check="name"] input');
+  if (nameInput) nameInput.addEventListener('input', function () {
+    var n = nameInput.value.trim();
+    if (!n) return setField('name', '', '');
+    setField('name', n.length >= 3 && /\s/.test(n) ? 'ok' : 'bad', n.length >= 3 && /\s/.test(n) ? 'Looks good.' : 'Please enter your first and last name.');
+  });
+  var emailInput = document.querySelector('[data-check="email"] input');
+  if (emailInput) emailInput.addEventListener('input', function () {
+    var e = emailInput.value.trim();
+    if (!e) return setField('email', '', '');
+    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+    setField('email', ok ? 'ok' : 'bad', ok ? 'Looks good.' : 'Please enter a valid email, like name@example.com.');
+  });
+  var phoneInput = document.querySelector('[data-check="phone"] input');
+  if (phoneInput) phoneInput.addEventListener('input', function () {
+    var d = phoneInput.value.replace(/\D/g, '').replace(/^0/, '');
+    if (!d) return setField('phone', '', '');
+    var ok = /^9\d{9}$/.test(d);
+    setField('phone', ok ? 'ok' : 'bad', ok ? 'Looks good.' : 'Enter the 10 digits after +63, starting with 9.');
+  });
+  var birthInput = document.querySelector('[data-check="birthday"] input');
+  if (birthInput) birthInput.addEventListener('input', function () {
+    if (!birthInput.value) return setField('birthday', '', '');
+    var b = new Date(birthInput.value), limit = new Date();
+    limit.setFullYear(limit.getFullYear() - 18);
+    var ok = b <= limit;
+    setField('birthday', ok ? 'ok' : 'bad', ok ? '' : 'You must be at least 18 years old.');
+  });
+
   // Booking chat
   var chat = document.querySelector('[data-chat]');
   if (chat) {
