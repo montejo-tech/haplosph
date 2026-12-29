@@ -1,0 +1,3 @@
+*.bat text eol=crlf
+*.php text eol=lf
+*.sql text eol=lf

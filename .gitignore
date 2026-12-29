@@ -1,14 +1,15 @@
 # --- Secrets and private data (never commit) ---
 # Local DB config with the database password
-php/config/local.php
+config/local.php
 # Uploaded technician photos and ID documents
-php/storage/
+uploads/*
+!uploads/.gitkeep
 # Database dumps and backed-up uploads (customer data)
 backups/
 *.sql.gz
 *.dump
 # Local test login notes
-php/database/LOCAL-TEST-LOGIN.md
+database/LOCAL-TEST-LOGIN.md
 *LOGIN*.md
 *login*.txt
 *password*.txt

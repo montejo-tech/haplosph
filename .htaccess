@@ -1,0 +1,6 @@
+# For Apache (XAMPP). Only the assets folder can be opened directly.
+# Everything else goes through index.php, so nobody can open config, database or uploads.
+Options -Indexes
+RewriteEngine On
+RewriteRule ^assets/ - [L]
+RewriteRule ^ index.php [L]
